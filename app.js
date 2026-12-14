@@ -7,7 +7,8 @@ let goal=-1,span=0,bridgeWalk=false,areas,season=2
 import {wheelGesture,viewportSize,qualityNames,aerialDelta,grab,dragTurns,nextFov,groundPoint,pair,landing,inspection,focusHeight,minOrbit,turn} from './navigation.js'
 import {rasterWorker} from './software.js'
 import {build,stops,canWalk,district,WP} from './scene.js'
-import {mount,draw,view,aerial,projector,focal,fromTo} from './engine.js'
+import wasm from './dist/lake.wasm'
+import {fullReflections,mount,draw,view,aerial,projector,focal,fromTo} from './engine.js'
 import {$,initUI,press,label,icon,popup,notice,displayStop,mapDraw,showMap,guide} from './ui.js'
 import {createGPU} from './gpu.js'
 const {min,max,cos,sin,PI,hypot,exp,atan2}=Math
@@ -677,7 +678,7 @@ function softwareFrame(now,w,h,low,light){
    }
    cameraShown=eye
    fxPass($('fx'),world,eye,W,H,current(),stamp,mode,motion.matches,true)
-   if(first){first=false;document.body.classList.remove('boot')}
+   if(first){first=false;ready()}
    oldSky=mode;lastWater=current();lastCost=lastWater-now
  })
 }
@@ -728,14 +729,34 @@ function fallback(){
  const next=scene.cloneNode();scene.replaceWith(next);scene=next;gpu=null
  ctx=scene.getContext('2d',{alpha:false});controls();request()
 }
+function ready(){
+ if(!document.body.classList.contains('boot'))return
+ document.body.classList.remove('boot')
+ window.dispatchEvent(new Event('dku-ready'))
+ // Only the glass reflections use this optional detail layer. Never gate input on it.
+ if(navigator.connection?.saveData)return
+ requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+  try{
+   const response=await fetch('./reflections.bin?v=1',{priority:'low'})
+   if(!response.ok)return
+   const rgba=fullReflections(g,await response.arrayBuffer())
+   gpu?.setReflections(rgba)
+   worker?.setReflections(rgba)
+   request()
+  }catch{ /* The built-in atlas also works offline. */ }
+ }))
+}
 async function start(){
  initUI();initMarkers();setupPlayer(()=>sky)
  window.addEventListener('dku-language',refreshLanguage)
  refreshLanguage()
  if(!window.WebAssembly||!window.PointerEvent||typeof dialog.showModal!=="function"){window.openAlbum(true);return}
- let fetchWasm=fetch('./lake.wasm').then(a=>a.arrayBuffer())
+ const bin=wasm.buffer
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
- world=build();cam=preset(0,false);const bin=await fetchWasm;g=mount(world,bin)
+ world=build()
+ await new Promise(requestAnimationFrame)
+ cam=preset(0,false);g=mount(world,bin)
+ await new Promise(requestAnimationFrame)
  try{
   let candidate=document.createElement('canvas');gpu=createGPU(candidate,world,g)
   if(gpu){
@@ -746,14 +767,16 @@ async function start(){
     })
   }
  }catch(err){console.warn('Switching to software rendering',err)}
+ // Both renderers now have their own geometry. Release the construction buffers
+ // before allocating the optional worker's copy of WASM memory.
+ world.batches=null
  if(!gpu){
    ctx=scene.getContext('2d',{alpha:false})
    worker=rasterWorker(g,bin,world.rasterLayout,()=>{
-    worker=null;quick=false;renderFrame(current());dirty=false;document.body.classList.remove('boot')
+    worker=null;quick=false;renderFrame(current());dirty=false;ready()
    })
  }
- // All triangle data has been copied into the render buffers.
- areas=volumes(world);world.batches=null;controls();renderFrame(current());dirty=false;if(!worker)document.body.classList.remove('boot')
+ areas=volumes(world);controls();renderFrame(current());dirty=false;if(!worker)ready()
  requestAnimationFrame(frame)
 }
 start().catch(err=>{

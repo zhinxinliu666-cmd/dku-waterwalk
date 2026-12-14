@@ -95,7 +95,7 @@ export function createGPU(canvas,world,g){
  }
  texture(0,true,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,512,512,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(g.memory.buffer,65536,262144))
  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
- texture(5,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,640,1920,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(g.memory.buffer,g.environment(),640*1920*4))
+ const reflection=texture(5,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,640,1920,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(g.memory.buffer,g.environment(),640*1920*4))
  texture(1,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,4096,2048,0,gl.RED,gl.FLOAT,new Float32Array(g.memory.buffer,327680,4096*2048))
  const {vbo,groups,windows}=packGeometry(world)
  let geomBuf
@@ -172,5 +172,9 @@ export function createGPU(canvas,world,g){
  }
  const apply=palette(vbo,4,vbo.byteLength/4,true)
  function recolor(s){apply(vbo,s);gl.bindBuffer(gl.ARRAY_BUFFER,geomBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Uint8Array(vbo))}
- return {draw:render,recolor}
+ function setReflections(bytes){
+  gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,reflection)
+  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,640,1920,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+ }
+ return {draw:render,recolor,setReflections}
 }

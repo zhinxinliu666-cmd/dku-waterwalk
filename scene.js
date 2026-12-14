@@ -1,7 +1,8 @@
 // Exterior study. X east, Z south. Z=34.7 on the east–west crossing. The pavilion adjoins its southern edge.
 // Coordinates traced relative to DKU's illustrated 2023 campus map, with
 // local adjustments for the built facades and the proportions of the quad.
-import {ShapeUtils, Vector2} from 'three'
+import {ShapeUtils} from 'three/src/extras/ShapeUtils.js'
+import {Vector2} from 'three/src/math/Vector2.js'
 export const lake=[[-65,-26],[79,-26],[79,-9],[59,-9],[59,-3],[49,-3],[43,1],[41,7],[43,34],[49,60],[57,96],[57,137],[33,137],[33,100],[-17.5,100],[-37,-2],[-65,-2]]
 export const district=[-150,-169,566,235]
 // The grove and the glass pavilion sit on different platforms. WP extends east
@@ -41,8 +42,17 @@ export function build(model=false){
    'Community Center':25.65/20.35,'Visitor Center':8.8/7.75,'Sports Complex':27.65/22.055,
    'Employee Center':19.05/15.36,'Graduate Center':24.3/20.56})[n]||1
  }
+ // Use fixed-size slabs instead of growing JS arrays. Keep packed colors
+ // and unit normals in double precision until the renderer packs them.
+ let n=0,i0=0,f=new Float64Array(13*65536)
+ function seal(){
+  if(!part)return
+  part.d=f.subarray(i0,n)
+  i0=n
+ }
  function start(far=2300,near=0){
-  part={name,far,near,d:[],lo:[1e6,1e6,1e6],hi:[-1e6,-1e6,-1e6]};batches.push(part)
+  seal()
+  part={name,far,near,d:null,lo:[1e6,1e6,1e6],hi:[-1e6,-1e6,-1e6]};batches.push(part)
  }
  function rot(x=0,z=0,a=0){ox=x;oz=z;ct=cos(a);st=sin(a)}
  function tr(x,y,z){return [ox+ct*x-st*z,y,oz+ct*z+st*x]}
@@ -56,7 +66,11 @@ export function build(model=false){
    if(!(k>=.0000003))return
    let h=part.hi,l=part.lo
    for(let j=0;j<3;j++){h[j]=max(h[j],a[j],b[j],c[j]);l[j]=min(l[j],a[j],b[j],c[j])}
-   part.d.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],col+m*16777216,x/k,y/k,z/k)
+   if(n===f.length){
+    const fresh=new Float64Array(Math.max(65536*13,2*(n-i0)))
+    fresh.set(f.subarray(i0,n));n-=i0;i0=0;f=fresh
+   }
+   f[n++]=a[0];f[n++]=a[1];f[n++]=a[2];f[n++]=b[0];f[n++]=b[1];f[n++]=b[2];f[n++]=c[0];f[n++]=c[1];f[n++]=c[2];f[n++]=col+m*16777216;f[n++]=x/k;f[n++]=y/k;f[n++]=z/k
  }
  function quad(a,b,c,d,col,m=0){tri(a,b,c,col,m);tri(a,c,d,col,m)}
  function box(x,y,z,w,h,d,c,m=0,bottom=true){
@@ -1293,6 +1307,7 @@ export function build(model=false){
   for(let sign of [-1,1]) for(let u=-.41;u<.5;u+=.17)box(x+w*u,0,z+sign*d*.5,.86,h,.24,0xa5adb2,14,false)
   box(x,h,z,9,2,10,0x91a5b2,14,false)
  }
+ seal()
  return {batches:batches.filter(t=>t.d.length>0),blocks,bridges,footprints,paths,lights,signs,mapTrees}
 }
 export function inside(poly,x,z){

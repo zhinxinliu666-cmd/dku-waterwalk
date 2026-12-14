@@ -439,3 +439,7 @@ html:lang(en) .row kbd{white-space:nowrap}
  html:lang(en) .atlas #list button{min-height:44px;gap:5px}
  html:lang(en) .atlas .mapMode button{min-height:38px}
 }
+#bootRetry{padding:9px 18px;text-decoration:underline;text-underline-offset:4px;color:#d2f2f1}
+#slowAlbum{min-height:44px}
+.boot #stage>:not(#boot){visibility:hidden}
+@media(prefers-reduced-motion:reduce){#boot div{animation:none;background-position:50% 0}}

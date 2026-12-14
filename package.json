@@ -9,7 +9,7 @@
     "assemblyscript": "0.28.8"
   },
   "scripts": {
-    "build": "asc lake.ts -o dist/lake.wasm --runtime stub -O3 --noAssert --enable bulk-memory && esbuild app.js --bundle --minify --target=es2020 --outfile=dist/app.js",
+    "build": "asc lake.ts -o dist/lake.wasm --runtime stub -O3 --noAssert --enable bulk-memory && node bundle.js",
     "test": "node verify.js",
     "pages": "npm run build && npm test && node pages.js",
     "bake": "node bake.js"

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {route,volumes,pickRay} from './walk.js'
 import {wheelGesture,viewportSize,groundPoint,aerialDelta,landing,slide,grab,dragTurns,nextFov,pair,turn,inspection,focusHeight,minOrbit} from "./navigation.js"
 import {build,canWalk,stops,WP} from './scene.js'
-import {mount,view,aerial,draw,projector,focal} from './engine.js'
+import {mount,view,aerial,draw,projector,focal,fullReflections,reflectionPixels} from './engine.js'
 import {packGeometry,selectRanges} from './gpu.js'
 
 // A real trackpad burst can begin and end with a small diagonal component.
@@ -18,6 +18,11 @@ assert.deepEqual(input.read({deltaX:30,deltaY:-6,ctrlKey:true},410),{kind:'pinch
 assert.deepEqual(input.read({deltaX:45,deltaY:0},490),{kind:'turn',amount:45})
 const world=build()
 const g=mount(world,fs.readFileSync('dist/lake.wasm'))
+// The deferred browser asset must restore exactly the original baked reflections.
+const originalAtlas=reflectionPixels(g).slice()
+reflectionPixels(g).fill(0)
+fullReflections(g,fs.readFileSync('dist/reflections.bin'))
+assert.equal(Buffer.compare(originalAtlas,reflectionPixels(g)),0)
 const {vbo,groups,windows}=packGeometry(world)
 assert.equal(vbo.byteLength,world.batches.reduce((s,b)=>s+b.d.length/13*60,0))
 const w=260,h=144

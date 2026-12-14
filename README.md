@@ -2,7 +2,7 @@
 
 [![水岸昆杜 · 昆山杜克大学湖心亭](docs/waterwalk.jpg)](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)
 
-[进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)　·　[English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en)　·　[中文版](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=zh)
+[进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)　·　[轻量图集](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lite=1)　·　[English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en)　·　[中文版](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=zh)
 
 从湖心亭出发，在昆山杜克大学的 15 个地点间漫游。沿博学大道走到图书馆，切换到夕照，再把喜欢的视角保存成明信片。
 
@@ -11,6 +11,13 @@
 [下载体验二维码](https://zhinxinliu666-cmd.github.io/dku-waterwalk/qr.png)
 
 Select **中 / EN** in the top right to change languages without leaving your current view. Start with **Campus map** to choose a landmark, **Orbit** to look around it, or **Auto tour** for a guided visit.
+
+## 弱网与手机访问
+
+- 在微信或手机浏览器里打开原链接，加载时可以点「先看轻量图集」。如果 3D 在 10 秒后还没准备好，页面会自动展示图集，3D 继续在后台加载。点击「返回漫游」就能接着逛。
+- 在链接后加 `?lite=1` 可直接看图，选「进入 3D」才会下载漫游程序。英文图集可用 [English gallery](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lite=1&lang=en)。
+- 首个 HTML 响应已包含 15 张预览和双语说明。高清图只加载当前选中的一张。完整漫游将渲染程序和 WebAssembly 合并下载，首帧后才补充完整的玻璃反射贴图，开启省流量模式时可跳过该贴图。音乐在首次互动后加载。
+- 两个入口都需要能访问网站域名。若首页本身无法打开，可以把 `docs/` 下的完整内容部署到其他可访问的静态网站。
 
 ## 第一次打开
 
@@ -32,14 +39,14 @@ Select **中 / EN** in the top right to change languages without leaving your cu
 python3 -m http.server 8000 --directory docs --bind 127.0.0.1
 ```
 
-修改源码时使用 Node.js 20 或更新版本。首次安装依赖后，运行以下命令编译 WebAssembly 和 JavaScript、执行测试，并将通过测试的两个文件复制到 `docs/`。
+修改源码时使用 Node.js 20 或更新版本。首次安装依赖后，运行以下命令编译 WebAssembly 和 JavaScript、执行测试，并生成可发布的 `docs/`。
 
 ```sh
 pnpm install --frozen-lockfile
 npm run pages
 ```
 
-页面、样式、轻量图集及音频可直接在 `docs/` 下更新。修改建筑几何后，如需重新生成玻璃反射所用的环境贴图，依次运行 `npm run build`、`npm run bake` 和 `npm run pages`。
+页面源文件为 `shell.html`。修改它、`docs/style.css` 或 `docs/album.js` 后，运行 `npm run pages` 重新生成内嵌样式和图集预览的 `docs/index.html`。高清图和音频位于 `docs/gallery/` 和 `docs/`。修改建筑几何后，如需重新生成玻璃反射所用的环境贴图，依次运行 `npm run build`、`npm run bake` 和 `npm run pages`。
 
 GitHub Pages 选择从分支发布，使用 `main` 下的 `/docs`。将源码和更新后的 `docs/` 一起提交，合并到 `main` 后由 Pages 发布同一网址。
 
