@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#162f49">
-<title>水岸昆杜 · 昆山杜克大学 3D 校园漫游</title>
+<title data-en="DKU Waterwalk · Duke Kunshan University 3D Campus Tour">水岸昆杜 · 昆山杜克大学 3D 校园漫游</title>
 <meta name="description" content="从湖心亭出发，逛遍校园 15 个地点，切换四季与日夜，把喜欢的风景存成明信片。由学生制作的 3D 漫游体验。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="水岸昆杜 · 昆山杜克大学 3D 校园漫游">
@@ -19,80 +19,128 @@
 <meta name="twitter:description" content="从湖心亭出发，逛遍校园 15 个地点，切换四季与日夜，把喜欢的风景存成明信片。由学生制作的 3D 漫游体验。">
 <meta name="twitter:image" content="https://zhinxinliu666-cmd.github.io/dku-waterwalk/waterwalk.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230f3564' rx='10'/%3E%3Cpath d='M5 11 Q13 19 20 11 Q27 19 35 11 M5 14 Q13 17 13 26 Q13 17 20 14 Q27 17 27 26 Q27 17 35 14 M6 28 H34' stroke='white' fill='none' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=lang1">
 </head>
 <body class="boot">
-<main id="stage" aria-label="可交互的昆山杜克大学校园三维模型">
+<main id="stage" aria-label="可交互的昆山杜克大学校园三维模型" data-en-aria="Duke Kunshan University interactive 3D campus">
  <canvas id="scene" tabindex="0" aria-label="双指横滑转头，左键拖动平移，右键转向，双指捏合或滚轮缩放"></canvas>
  <canvas id="overlay" aria-hidden="true"></canvas>
  <canvas id="fx" aria-hidden="true"></canvas>
  <div class="shade"></div>
  <div id="reticle" aria-hidden="true" hidden></div>
- <div id="boot"><span>水岸昆杜</span><div></div><small>正在载入校园</small><button id="slowAlbum" hidden>先看轻量图集</button></div>
+ <div id="boot"><span data-en="DKU Waterwalk">水岸昆杜</span><div></div><small data-en="Loading campus…">正在载入校园</small><button id="slowAlbum" hidden data-en="Open photo gallery">先看轻量图集</button></div>
  <div id="campusPins"></div>
  <header>
-  <button id="brand" title="回到湖心亭" aria-label="昆山杜克大学，回到湖心亭">
+  <button id="brand" title="回到湖心亭" data-en-title="Back to the Water Pavilion" aria-label="昆山杜克大学，回到湖心亭" data-en-aria="Duke Kunshan University, back to the Water Pavilion">
    <svg class="logo" viewBox="0 0 68 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.1" stroke-linejoin="round"><path d="M2 9Q10 16 18 9Q26 16 34 9Q42 16 50 9Q58 16 66 9 M2 14Q10 19 10 34Q10 19 18 14Q26 19 26 34Q26 19 34 14Q42 19 42 34Q42 19 50 14Q58 19 58 34Q58 19 66 14 M3 35H65 M13 40H55"/></svg>
-   <span><strong>昆山杜克大学</strong><small>DUKE KUNSHAN UNIVERSITY</small></span>
+   <span><strong data-en="Duke Kunshan">昆山杜克大学</strong><small data-en="UNIVERSITY">DUKE KUNSHAN UNIVERSITY</small></span>
   </button>
   <div class="tools">
-   <button id="quality" class="glass" title="画面清晰度" aria-label="画面清晰度"><span id="qualityText">高清</span></button>
-   <button class="glass" id="season" title="切换季节 (C)" aria-label="切换季节"><i></i><span id="seasonText">金秋</span></button>
-   <div class="glass times" role="group" aria-label="时段">
-    <button data-sky="0" data-icon="sun" title="日间" aria-label="日间" aria-pressed="true"><span>日间</span></button>
-    <button data-sky="1" data-icon="dusk" title="夕照" aria-label="夕照" aria-pressed="false"><span>夕照</span></button>
-    <button data-sky="2" data-icon="moon" title="月夜" aria-label="月夜" aria-pressed="false"><span>月夜</span></button>
+   <div class="viewTools">
+   <button id="quality" class="glass" title="画面清晰度" data-en-title="Image quality" aria-label="画面清晰度" data-en-aria="Image quality"><span id="qualityText">高清</span></button>
+   <button class="glass" id="season" title="切换季节 (C)" data-en-title="Change season (C)" aria-label="切换季节" data-en-aria="Change season"><i></i><span id="seasonText">金秋</span></button>
+   <div class="glass times" role="group" aria-label="时段" data-en-aria="Time of day">
+    <button data-sky="0" data-icon="sun" title="日间" data-en-title="Day" aria-label="日间" data-en-aria="Day" aria-pressed="true"><span data-en="Day">日间</span></button>
+    <button data-sky="1" data-icon="dusk" title="夕照" data-en-title="Sunset" aria-label="夕照" data-en-aria="Sunset" aria-pressed="false"><span data-en="Sunset">夕照</span></button>
+    <button data-sky="2" data-icon="moon" title="月夜" data-en-title="Night" aria-label="月夜" data-en-aria="Night" aria-pressed="false"><span data-en="Night">月夜</span></button>
    </div>
-   <button class="glass round" id="snap" data-icon="camera" title="拍明信片 (P)" aria-label="拍明信片"></button>
-   <button class="glass round" id="audio" data-icon="music" title="背景音乐" aria-label="背景音乐" aria-expanded="false" aria-controls="player" aria-pressed="false"><b id="musicState">音乐</b></button>
+   <button class="glass round" id="snap" data-icon="camera" title="拍明信片 (P)" data-en-title="Create a postcard (P)" aria-label="拍明信片" data-en-aria="Create a postcard"></button>
+   </div>
+   <button class="glass round" id="audio" data-icon="music" title="背景音乐" data-en-title="Music" aria-label="背景音乐" data-en-aria="Music" aria-expanded="false" aria-controls="player" aria-pressed="false"><b id="musicState">音乐</b></button>
    <button class="glass round" id="full" data-icon="full" title="全屏" aria-label="全屏"></button>
-   <button class="glass round" id="help" data-icon="help" title="操作说明" aria-label="操作说明"></button>
+   <button class="glass round" id="help" data-icon="help" title="操作说明" data-en-title="How to explore" aria-label="操作说明" data-en-aria="How to explore"></button>
+   <button id="language" class="glass" type="button" aria-label="切换到英文" title="Switch to English">
+    <span lang="zh-CN">中</span><span lang="en">EN</span>
+   </button>
   </div>
  </header>
  <audio id="score" preload="metadata" loop playsinline src="./morning.mp3" data-second="./waltz.mp3"></audio>
- <section class="glass" id="player" hidden aria-label="音乐播放器">
-  <div class="musicRow"><div><strong>水岸乐声</strong><span id="musicTime"></span><small aria-live="polite" id="nowPlaying"></small></div><button id="closeMusic" aria-label="收起播放器" data-icon="x"></button></div>
+ <section class="glass" id="player" hidden aria-label="音乐播放器" data-en-aria="Music player">
+  <div class="musicRow"><div><strong data-en="Waterwalk Music">水岸乐声</strong><span id="musicTime"></span><small aria-live="polite" id="nowPlaying"></small></div><button id="closeMusic" aria-label="收起播放器" data-en-aria="Close music player" data-icon="x"></button></div>
   <div id="tunes"></div>
-  <label class="musicRow" id="volumeRow"><span data-icon="sound"></span><input type="range" min="0" max="100" id="musicLevel" aria-label="音乐音量"><output id="levelText" for="musicLevel"></output></label>
-  <div class="musicRow"><button id="nature" aria-pressed="false">自然声</button><button id="musicToggle">播放音乐</button></div>
+  <label class="musicRow" id="volumeRow"><span data-icon="sound"></span><input type="range" min="0" max="100" id="musicLevel" aria-label="音乐音量" data-en-aria="Music volume"><output id="levelText" for="musicLevel"></output></label>
+  <div class="musicRow"><button id="nature" aria-pressed="false" data-en="Nature">自然声</button><button id="musicToggle">播放音乐</button></div>
  </section>
- <button class="glass round" id="resetCam" data-icon="reset" title="复位视角 (R)" aria-label="复位视角"></button>
- <div id="look" class="glass" role="group" aria-label="左键与单指操作">
-  <button id="panMode" data-icon="pan" title="左键拖动平移 (Q)" aria-pressed="true">拖动</button>
+ <button class="glass round" id="resetCam" data-icon="reset" title="复位视角 (R)" data-en-title="Reset view (R)" aria-label="复位视角" data-en-aria="Reset view"></button>
+ <div id="look" class="glass" role="group" aria-label="左键与单指操作" data-en-aria="Left-button or one-finger drag">
+  <button id="panMode" data-icon="pan" title="左键拖动平移 (Q)" data-en-title="Drag to pan (Q)" aria-pressed="true" data-en="Pan">拖动</button>
   <button id="turnMode" data-icon="eye" title="左键转向 (Q)" aria-pressed="false"><span id="dragAction">转向</span></button>
  </div>
- <div id="stick" aria-label="拖动移动"><span></span></div>
- <aside id="loc" aria-label="地点">
+ <div id="stick" aria-label="拖动移动" data-en-aria="Drag to move"><span></span></div>
+ <aside id="loc" aria-label="地点" data-en-aria="Location">
   <div class="eyebrow" id="en">Water Pavilion</div>
-  <div class="title"><h1 id="name">湖心亭</h1><button id="info" data-icon="info" aria-label="地点介绍" title="地点介绍"></button></div>
-  <div class="pager"><button data-icon="prev" class="circle" id="prev" title="上一站" aria-label="上一站"></button><span><b id="num">01</b> <em>/</em> 15</span><button data-icon="next" class="circle" id="next" title="下一站" aria-label="下一站"></button></div>
+  <div class="title"><h1 id="name">湖心亭</h1><button id="info" data-icon="info" aria-label="地点介绍" data-en-aria="About this place" title="地点介绍" data-en-title="About this place"></button></div>
+  <div class="pager"><button data-icon="prev" class="circle" id="prev" title="上一站" data-en-title="Previous stop" aria-label="上一站" data-en-aria="Previous stop"></button><span><b id="num">01</b> <em>/</em> 15</span><button data-icon="next" class="circle" id="next" title="下一站" data-en-title="Next stop" aria-label="下一站" data-en-aria="Next stop"></button></div>
  </aside>
  <div class="center">
-  <div id="hint"><span data-icon="eye"><span id="swipeHint">双指横滑转头</span></span><i></i><span data-icon="pan"><span id="dragHint">按住拖动平移</span></span><i></i><span data-icon="mouse"><span id="otherHint">右键转向</span></span><i></i><span data-icon="zoom">捏合或滚轮缩放</span></div>
-  <nav class="glass" aria-label="漫游方式">
+  <div id="hint"><span data-icon="eye"><span id="swipeHint">双指横滑转头</span></span><i></i><span data-icon="pan"><span id="dragHint">按住拖动平移</span></span><i></i><span data-icon="mouse"><span id="otherHint">右键转向</span></span><i></i><span data-icon="zoom" data-en="Pinch or scroll to zoom">捏合或滚轮缩放</span></div>
+  <nav class="glass" aria-label="漫游方式" data-en-aria="Explore campus">
    <button id="walk" data-icon="walk" title="切换至地面漫游，或回到本站起点" aria-pressed="true">漫游</button>
-   <button id="circle" data-icon="orbit" title="围绕当前地点旋转 (O)" aria-pressed="false">环绕</button>
-   <button id="air" data-icon="air" title="切换至鸟瞰，或回到本站上空" aria-pressed="false">鸟瞰</button>
+   <button id="circle" data-icon="orbit" title="围绕当前地点旋转 (O)" data-en-title="Orbit this location (O)" aria-pressed="false" data-en="Orbit">环绕</button>
+   <button id="air" data-icon="air" title="切换至鸟瞰，或回到本站上空" data-en-title="Switch to an aerial view or recenter above this location" aria-pressed="false" data-en="Aerial">鸟瞰</button>
    <i></i>
    <button id="tour" data-icon="play" aria-pressed="false">自动导览</button>
   </nav>
  </div>
- <button class="mini glass" id="mapBtn" title="打开校园地图 (M)" aria-label="校园地图">
+ <button class="mini glass" id="mapBtn" title="打开校园地图 (M)" data-en-title="Open campus map (M)" aria-label="校园地图" data-en-aria="Campus map">
   <canvas id="mini" width="480" height="285"></canvas>
-  <span class="maplabel" data-icon="map">校园地图</span><span data-icon="expand" class="expand"></span>
+  <span class="maplabel" data-icon="map" data-en="Campus map">校园地图</span><span data-icon="expand" class="expand"></span>
  </button>
  <div id="notice" role="status"></div>
- <button id="show" data-icon="eye" class="glass round" title="显示界面 (H)" aria-label="显示界面"></button>
+ <button id="show" data-icon="eye" class="glass round" title="显示界面 (H)" data-en-title="Show controls (H)" aria-label="显示界面" data-en-aria="Show controls"></button>
  <div id="tip" hidden></div>
- <div id="journey" class="glass" hidden><span data-icon="walk" id="toText"></span><button id="arrive" title="直接抵达">直达</button><button id="cancel" aria-label="停止步行" data-icon="x"></button><i id="progress"></i></div>
+ <div id="journey" class="glass" hidden><span data-icon="walk" id="toText"></span><button id="arrive" title="直接抵达" data-en-title="Jump to destination" data-en="Jump">直达</button><button id="cancel" aria-label="停止步行" data-en-aria="Stop walking" data-icon="x"></button><i id="progress"></i></div>
  <div id="tap"></div>
 </main>
 <dialog id="sheet">
- <div class="sheetHead"><div><div class="eyebrow" id="subtitle"></div><h2 id="sheetTitle"></h2></div><button id="close" data-icon="x" aria-label="关闭"></button></div>
+ <div class="sheetHead"><div><div class="eyebrow" id="subtitle"></div><h2 id="sheetTitle"></h2></div><button id="close" data-icon="x" aria-label="关闭" data-en-aria="Close"></button></div>
  <div id="body"></div>
 </dialog>
-<script src="./album.js"></script>
+<script>
+// The loading screen and fallback gallery work even if 3D is unavailable.
+(function () {
+ var button = document.getElementById('language')
+ var params = /(?:^|[?&])lang=(zh|en)(?:&|$)/.exec(location.search)
+ var choice = params && params[1]
+ if (!choice) try { choice = localStorage.getItem('dku-language') } catch (_) {}
+ if (choice !== 'zh' && choice !== 'en') choice = !navigator.language || /^zh/i.test(navigator.language) ? 'zh' : 'en'
+ // Retain the original text nodes so SVG icons and live controls survive switching.
+ var labels = []
+ function bind(key, attr) {
+  var nodes = document.querySelectorAll('[' + key + ']')
+  for (var i = 0; i < nodes.length; i++) {
+   var node = nodes[i]
+   labels.push({target: attr ? node.getAttributeNode(attr) : node.firstChild,
+    en: node.getAttribute(key), zh: attr ? node.getAttribute(attr) : node.textContent})
+  }
+ }
+ bind('data-en')
+ bind('data-en-title', 'title')
+ bind('data-en-aria', 'aria-label')
+ function apply(lang) {
+  var en = lang === 'en'
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  for (var i = 0; i < labels.length; i++) labels[i].target.nodeValue = labels[i][lang]
+  button.title = en ? '切换到中文' : 'Switch to English'
+  button.setAttribute('aria-label', en ? 'Switch to Chinese' : '切换到英文')
+ }
+ window.dkuSetLanguage = function (lang) {
+  if (lang !== 'zh' && lang !== 'en') return
+  apply(lang)
+  try { localStorage.setItem('dku-language', lang) } catch (_) {}
+  if (params) try {
+   var url = new URL(location.href)
+   url.searchParams.set('lang', lang)
+   history.replaceState(history.state, '', url.href)
+  } catch (_) {}
+  window.dispatchEvent(new Event('dku-language'))
+ }
+ button.onclick = function () { window.dkuSetLanguage(document.documentElement.lang === 'en' ? 'zh' : 'en') }
+ apply(choice)
+}())
+</script>
+<script src="./album.js?v=lang1"></script>
 <script src="./photos.js"></script>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=lang1"></script>
 </body>
 </html>

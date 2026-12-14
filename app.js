@@ -1,3 +1,4 @@
+import {isEnglish,t as tr,stopName,stopDescription} from './locale.js'
 import {setupPlayer} from './player.js'
 import {route,routeLength,volumes,pickRay,wet} from './walk.js'
 import {pickPool,ripple,burst,fxPass} from './fx.js'
@@ -39,16 +40,27 @@ function showCampus(){
 let panorama=false
 const markers=[]
 function initMarkers(){
- const titles={RH:'本科生公寓',SPC:'体育馆',WDR:'研究院'}
  for(const i of [0,5,7,10,11,3,6,14,1,2,8,13,4,12]){
   const s=stops[i],b=document.createElement('button')
   b.className='pin';b.type='button'
-  b.textContent=titles[s.id]||s.name;b.title='前往'+s.name
   b.onclick=()=>go(i,false)
   $('campusPins').appendChild(b)
   const [x,z]=i===10?[341,-76]:s.anchor
-  markers.push({b,x,z,y:[4,18,15,16,2,23,9,23,22,1,16,1,7,19,22][i],width:b.textContent.length*13+20})
+  markers.push({b,s,x,z,y:[4,18,15,16,2,23,9,23,22,1,16,1,7,19,22][i],width:0})
  }
+}
+function translateMarkers(){
+ const names=tr({RH:'本科生公寓',SPC:'体育馆',WDR:'研究院'},
+  {RH:'Residence Halls',SPC:'Sports Complex',WDR:'WHU–Duke',SQ:'DKU Square',ADB:'Administration'})
+ paint.save()
+ paint.font='500 13px system-ui, sans-serif'
+ for(const marker of markers){
+  const {s,b}=marker
+  b.textContent=names[s.id]||stopName(s)
+  label(b,tr('前往','Go to ')+stopName(s))
+  marker.width=Math.ceil(paint.measureText(b.textContent).width)+25
+ }
+ paint.restore()
 }
 function pins(eye){
  let active=orbit&&!fly&&!inspect&&eye.y>236
@@ -92,10 +104,9 @@ function halt(){
 function cleanInput(){wheelInput.reset();lastFloorTap=null;pinch=null;scrollAmount=0;coast=null;safariScale=0;keys.clear();contacts.clear();fwd=side=0;joystick=null;$('stick').firstElementChild.style.transform='none'}
 let freeFocus=false
 function markFocus(on){
- if(freeFocus===on)return
  freeFocus=on
- $('walk').innerHTML=icon('walk')+(on?'落地':'漫游')
- $('walk').title=on?'在画面中心附近落地':'切换至地面漫游，或回到本站起点'
+ $('walk').innerHTML=icon('walk')+(on?tr('落地','Land'):tr('漫游','Walk'))
+ $('walk').title=on?tr('在画面中心附近落地','Land near the center of the view'):tr('切换至地面漫游，或回到本站起点','Walk on the ground or return to this stop')
  $('reticle').hidden=!on
 }
 function switchLevel(toAir){
@@ -121,7 +132,7 @@ function switchLevel(toAir){
    }
    end={x:X,z:Z,y:1.78,yaw:cam.yaw,pitch:i>0?.11:-.017,fov:clip(preset(cur,false).fov,56,82)};break
   }
-  if(!end){notice('这里没有合适的落点，请移到开阔处');return}
+  if(!end){notice(tr('这里没有合适的落点，请移到开阔处','Move the center dot to an open area to land.'));return}
   nearest(end.x,end.z,false);go(cur,false,false,end);return
  }
  go(cur,toAir)
@@ -140,12 +151,15 @@ function go(i,air=orbit,byGuide=false,custom=null,around=air&&inspect){
  $('stick').style.visibility=air?'hidden':''
  displayStop(cur);request()
 }
+function tourLabel(){
+ $('tour').innerHTML=tour?icon('pause')+tr('暂停导览','Pause tour'):icon('play')+tr('自动导览','Auto tour')
+}
 function toggleTour(v){
- tour=v;press($('tour'),v);$('tour').innerHTML=v?icon('pause')+'暂停导览':icon('play')+'自动导览'
+ tour=v;press($('tour'),v);tourLabel()
  if(v){
   stopRoute();routeTimer=0;tourCam={...(fly?.end||cam)}
   if(!fly&&hypot(cam.x-preset(cur,orbit).x,cam.z-preset(cur,orbit).z)>18)go(cur,orbit,true)
-  notice('自动导览中 · 拖动即可暂停')
+  notice(tr('自动导览中 · 拖动即可暂停','Tour in progress · Drag to pause'))
  }
 }
 function tickFlight(dt){
@@ -168,7 +182,7 @@ function step(dx,dz,glide=false){
  }
  let d=hypot(x-cam.x,z-cam.z)
  if(!glide&&d<.002&&current()-stuck>2600){
-   stuck=current();notice('前方无法通行，请沿步道移动')
+   stuck=current();notice(tr('前方无法通行，请沿步道移动','Path blocked. Follow the walkway.'))
  }
  if(d>0){cam.x=x;cam.z=z;nearest(x,z,false);stepTime+=d*2.45;if(!glide)cam.y=lerp(cam.y,1.71+(motion.matches?0:sin(stepTime)*.022),min(.8,d*.88));request()}
  return d
@@ -236,6 +250,9 @@ function clearTip(){$('tip').hidden=true;scene.style.cursor=''}
 function stopRoute(){
  auto=[];coast=null;goal=-1;$('journey').hidden=true;clearTip()
 }
+function journeyLabel(){
+ $('toText').innerHTML=icon('walk')+(goal<0?tr('自由步行','Free walk'):tr('前往','Walking to ')+stopName(stops[goal]))
+}
 function beginRoute(x,z,i=-1,bridge=false){
  cleanInput();halt()
  if(orbit){
@@ -243,11 +260,11 @@ function beginRoute(x,z,i=-1,bridge=false){
  }
  const start=landing(world,cam.x,cam.z)
  let pts=start&&route(world,...start,x,z)
- if(!pts){notice('这里无法步行到达，请换个落点');return}
+ if(!pts){notice(tr('这里无法步行到达，请换个落点','No walking route here. Choose another spot.'));return}
  if(hypot(cam.x-start[0],cam.z-start[1])>.002)pts.unshift([...start,true])
  goal=i;auto=pts;span=routeLength(cam,pts);bridgeWalk=bridge
  if(i!==-1||span>15){
-  $('toText').innerHTML=icon('walk')+(i<0?'自由步行':'前往'+stops[i].name)
+  journeyLabel()
   $('arrive').hidden=i<0||bridge;$('progress').style.transform='scaleX(0)';$('journey').hidden=false
  }
  request()
@@ -286,11 +303,11 @@ function story(i,info=false,enterPavilion=false){
  const s=stops[i]
  const galleryTitle=({AQ:'Academic Building',SQ:'Administrative Building & Visitor Center',ADB:'Administrative Building & Visitor Center',VCT:'Administrative Building & Visitor Center',RH:'Students Residence',SF:'Sports Complex & Soccer Field',SPC:'Sports Complex & Soccer Field',WDR:'WHU-Duke Research Institute'})[s.id]||s.en
  const photo='https://www.dukekunshan.edu.cn/photo-gallery/#:~:text='+encodeURIComponent(galleryTitle).replaceAll('-','%2D')
- const link='<a class="photoRef" target="_blank" rel="noopener noreferrer" href="'+photo+'">'+icon('camera')+'查看校方实拍图库</a>'
- const second=info?icon('map')+'校园地图':icon('air')+'地面视角'
- popup(s.en,s.name,'<p>'+s.desc+'</p>'+link+'<button class="action" id="orbitHere">'+icon('orbit')+'环绕查看</button><div class="actions"><button id="walkHere" class="action alt">'+icon('walk')+'步行前往</button><button id="nextHere" class="action alt">'+second+'</button></div>','landmark')
+ const link='<a class="photoRef" target="_blank" rel="noopener noreferrer" href="'+photo+'">'+icon('camera')+tr('查看校方实拍图库','See official campus photos')+'</a>'
+ const second=info?icon('map')+tr('校园地图','Campus map'):icon('air')+tr('地面视角','Ground view')
+ popup(tr(s.en,'Campus landmark'),stopName(s),'<p>'+stopDescription(s)+'</p>'+link+'<button class="action" id="orbitHere">'+icon('orbit')+tr('环绕查看','Orbit this landmark')+'</button><div class="actions"><button id="walkHere" class="action alt">'+icon('walk')+tr('步行前往','Walk here')+'</button><button id="nextHere" class="action alt">'+second+'</button></div>','landmark')
  $('orbitHere').onclick=()=>{dialog.close();go(i,true,false,null,true)}
- if(enterPavilion)$('walkHere').innerHTML=icon('walk')+'走进湖心亭'
+ if(enterPavilion)$('walkHere').innerHTML=icon('walk')+tr('走进湖心亭','Enter pavilion')
  $('walkHere').onclick=()=>{dialog.close();if(enterPavilion)beginRoute(...WP,0,true);else walkTo(i)}
  $('nextHere').onclick=()=>{dialog.close();if(info)$('mapBtn').click();else go(i,false)}
 }
@@ -307,10 +324,11 @@ function cast(x,y){
 function hover(x,y){
  if(fly||tour||auto.length||dialog.open||keys.size)return clearTip()
  let {hit,pool,aim,wetHit}=cast(x,y)
- let s=pool>=0?'轻触喷泉':aim?'湖心亭':hit>=0?stops[hit].name:''
+ let s=pool>=0?tr('轻触喷泉','Tap the fountain'):aim?stopName(stops[0]):hit>=0?stopName(stops[hit]):''
  if(!s){clearTip();if(wetHit)scene.style.cursor='pointer';return}
  let tip=$('tip');tip.hidden=false;tip.textContent=s
- tip.style.left=clip(x,91,W-91)+'px';tip.style.top=max(56,y-16)+'px';scene.style.cursor='pointer'
+ const edge=min(W/2,tip.offsetWidth/2+8)
+ tip.style.left=clip(x,edge,W-edge)+'px';tip.style.top=max(56,y-16)+'px';scene.style.cursor='pointer'
 }
 function tap(x,y,mouse=false){
  let {hit,pool,aim,dx,dy,dz,xw,zw,wetHit}=cast(x,y)
@@ -334,7 +352,7 @@ function tap(x,y,mouse=false){
   if(inspect)go(cur,true,false,null,true)
   else if(orbit)pan(X-target.x,T-target.z)
   else if(canWalk(world,X,T))beginRoute(X,T)
-  else{notice('请点击步道或草坪');return}
+  else{notice(tr('请点击步道或草坪','Tap a path or lawn.'));return}
  }else return
  let a=$('tap');a.style.left=(x-8)+'px';a.style.top=(y-8)+'px';a.animate([{transform:'scale(.6,.25)',opacity:1},{transform:'scale(3.2,1.28)',opacity:0}],{duration:520})
 }
@@ -346,13 +364,15 @@ let scrollAmount=0,scrollX=0,scrollY=0
 function setLook(on){
  lookMode=on
  press($('panMode'),!on);press($('turnMode'),on)
- const rot=orbit?'环绕':'转向'
- $('dragAction').textContent='转向'
- $('dragHint').textContent=on?'左键'+rot:'按住拖动平移'
- $('swipeHint').textContent=orbit?'双指横滑旋转':'双指横滑转头'
- $('otherHint').textContent=on?'右键平移':'右键'+rot
- $('turnMode').title=orbit?'左键绕中心旋转 (Q)':'左键转向 (Q)'
- scene.setAttribute('aria-label',$('swipeHint').textContent+'，'+(on?'左键'+rot+'，右键平移':'左键拖动平移，右键'+rot)+'，双指捏合或滚轮缩放')
+ const rot=orbit?tr('环绕','orbit'):tr('转向','turn')
+ $('dragAction').textContent=tr('转向','Turn')
+ $('dragHint').textContent=on?tr('左键','Left drag to ')+rot:tr('按住拖动平移','Drag to pan')
+ $('swipeHint').textContent=orbit?tr('双指横滑旋转','Swipe to orbit'):tr('双指横滑转头','Swipe to turn')
+ $('otherHint').textContent=on?tr('右键平移','Right drag to pan'):tr('右键','Right drag to ')+rot
+ $('turnMode').title=orbit?tr('左键绕中心旋转 (Q)','Left drag to orbit (Q)'):tr('左键转向 (Q)','Left drag to turn (Q)')
+ const hints=['swipeHint','dragHint','otherHint'].map(id=>$(id).textContent)
+ hints.push(tr('双指捏合或滚轮缩放','Pinch or scroll to zoom'))
+ scene.setAttribute('aria-label',hints.join(tr('，','. ')))
  scene.style.cursor=''
  scene.classList.toggle('looking',on)
 }
@@ -360,7 +380,7 @@ function chooseLook(on){
  cleanInput();halt()
  if(!inspect)preferredTurn=on
  setLook(on)
- notice(on?'左键改变角度 · 右键平移':'左键拖动平移 · 右键改变角度',1200)
+ notice(on?tr('左键改变角度 · 右键平移','Left drag to look around · Right drag to pan'):tr('左键拖动平移 · 右键改变角度','Left drag to pan · Right drag to look around'),1200)
 }
 function dragView(x,y,dx,dy,look){
  if(look)rotate(dx,dy)
@@ -500,20 +520,23 @@ function controls(){
  $('quality').onclick=()=>{
   cleanInput();clearTip()
   let desc=gpu?['优先保持移动流畅','适配高分屏，拖动时保持清晰','提高采样分辨率，适合看建筑细节']:['降低移动时的渲染负担','为当前设备平衡清晰度与响应','细节优先，移动速度可能变慢']
-  let html=qualityNames.map((s,i)=>{
+  if(isEnglish())desc=gpu?['Smoother motion','Sharp detail during movement','More detail for close-up views']:['Lower processing load','Balance image quality and speed','More detail with slower movement']
+  let html=qualityLabels().map((s,i)=>{
    const [w,h]=viewportSize(W,H,devicePixelRatio||1,!!gpu,i)
    return '<button class="renderOption" data-level="'+i+'" aria-pressed="'+(quality===i)+'"><span>'+s+'<small>'+desc[i]+'</small></span><b>'+w+' × '+h+'</b></button>'
   }).join('')
-  popup('Image quality','画面清晰度',html+'<p class="small">'+(gpu?'当前使用硬件渲染，移动和静止时采用相同的画面尺寸。':'当前使用软件渲染。缩放、移动和静止时均保持上方所选尺寸。')+' 明信片会单独以高分辨率渲染。如果拖动不流畅，可选「流畅」，或直接浏览静态图集。</p><button id="albumBtn" class="action">'+icon('camera')+'轻量图集</button>')
+  const explanation=gpu?tr('当前使用硬件渲染，移动和静止时采用相同的画面尺寸。','Hardware rendering keeps the same resolution as you move.'):tr('当前使用软件渲染。缩放、移动和静止时均保持上方所选尺寸。','Software rendering keeps the selected resolution when you move or zoom.')
+  const more=tr(' 明信片会单独以高分辨率渲染。如果拖动不流畅，可选「流畅」，或直接浏览静态图集。',' Postcards render separately at high resolution. If movement feels slow, choose Lite or view the gallery.')
+  popup(tr('Image quality','Display'),tr('画面清晰度','Image quality'),html+'<p class="small">'+explanation+more+'</p><button id="albumBtn" class="action">'+icon('camera')+tr('轻量图集','View gallery')+'</button>')
   $('albumBtn').onclick=()=>window.openAlbum(false)
   document.querySelectorAll('[data-level]').forEach(el=>el.onclick=()=>{
    quality=+el.dataset.level
    try{localStorage.setItem('dku-quality3',quality)}catch{}
-   $('qualityText').textContent=qualityNames[quality];dialog.close()
+   $('qualityText').textContent=qualityLabels()[quality];dialog.close()
    quick=false;request()
   })
  }
- $('qualityText').textContent=qualityNames[quality]
+ $('qualityText').textContent=qualityLabels()[quality]
 
  let stick=$('stick')
  stick.onpointerdown=e=>{halt();joystick=e.pointerId;stick.setPointerCapture(e.pointerId);stick.onpointermove(e)}
@@ -571,9 +594,25 @@ function controls(){
  $('help').onclick=()=>{cleanInput();guide()}
  $('full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
-  catch{document.body.classList.add('clean');notice('已隐藏界面，点右上角可恢复')}
+  catch{document.body.classList.add('clean');notice(tr('已隐藏界面，点右上角可恢复','Controls hidden. Tap the top right to show them.'))}
  }
- document.onfullscreenchange=()=>{let v=document.fullscreenElement;$('full').innerHTML=icon(v?'fold':'full');label($('full'),v?'退出全屏':'全屏')}
+ document.onfullscreenchange=fullLabel
+}
+function fullLabel(){
+ const on=!!document.fullscreenElement
+ $('full').innerHTML=icon(on?'fold':'full')
+ label($('full'),on?tr('退出全屏','Exit full screen'):tr('全屏','Full screen'))
+}
+function qualityLabels(){return tr(qualityNames,['Lite','HD','Ultra'])}
+function refreshLanguage(){
+ // Only repaint labels. Preserve camera, tour timers, itinerary and drag mode.
+ clearTip();$('notice').classList.remove('on')
+ displayStop(cur);translateMarkers();markFocus(freeFocus);setLook(lookMode)
+ tourLabel();fullLabel()
+ if(!$('journey').hidden)journeyLabel()
+ $('qualityText').textContent=qualityLabels()[quality]
+ if(panorama&&cam)pins(cam)
+
 }
 
 function overlayPass(w,h,camView=cam,skyView=sky,occlusion){
@@ -691,6 +730,8 @@ function fallback(){
 }
 async function start(){
  initUI();initMarkers();setupPlayer(()=>sky)
+ window.addEventListener('dku-language',refreshLanguage)
+ refreshLanguage()
  if(!window.WebAssembly||!window.PointerEvent||typeof dialog.showModal!=="function"){window.openAlbum(true);return}
  let fetchWasm=fetch('./lake.wasm').then(a=>a.arrayBuffer())
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
@@ -717,5 +758,5 @@ async function start(){
 }
 start().catch(err=>{
  if(window.openAlbum){window.openAlbum(true);return}
- console.error(err);$('boot').innerHTML='<span>水岸昆杜</span><button class="glass round" style="width:140px" onclick="location.reload()">重新载入校园</button>'
+ console.error(err);$('boot').innerHTML='<span>'+tr('水岸昆杜','DKU Waterwalk')+'</span><button class="glass round" style="width:140px" onclick="location.reload()">'+tr('重新载入校园','Reload campus')+'</button>'
 })
