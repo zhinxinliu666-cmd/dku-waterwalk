@@ -1,8 +1,14 @@
 # 水岸昆杜 · DKU Waterwalk
 
+[![水岸昆杜 · 昆山杜克大学湖心亭](docs/waterwalk.jpg)](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)
+
 [进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)
 
 从湖心亭出发，在昆山杜克大学的 15 个地点间漫游。沿博学大道走到图书馆，切换到夕照，再把喜欢的视角保存成明信片。
+
+<a href="https://zhinxinliu666-cmd.github.io/dku-waterwalk/"><img src="docs/qr.png" alt="扫码打开校园漫游" width="180"></a>
+
+[下载体验二维码](https://zhinxinliu666-cmd.github.io/dku-waterwalk/qr.png)
 
 ## 第一次打开
 
