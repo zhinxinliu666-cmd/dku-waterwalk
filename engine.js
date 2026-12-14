@@ -2,15 +2,38 @@ import {palette} from './seasons.js'
 import {build,stops} from './scene.js'
 import {inflateSync} from 'three/addons/libs/fflate.module.js'
 import {probes} from './probes.js'
+const atlasWidth=640,atlasHeight=1920
+export function reflectionPixels(g){
+ return new Uint8Array(g.memory.buffer,g.environment(),atlasWidth*atlasHeight*4)
+}
+export function fullReflections(g,compressed){
+ const rgba=inflateSync(new Uint8Array(compressed))
+ if(rgba.length!==atlasWidth*atlasHeight*4)throw Error('Invalid reflection data')
+ reflectionPixels(g).set(rgba)
+ return rgba
+}
 export function mount(world,bin,useProbes=true){
  let g=new WebAssembly.Instance(new WebAssembly.Module(bin),{env:{abort(){throw Error('render')}}}).exports
  let count=world.batches.reduce((a,b)=>a+b.d.length/13,0)
  let ptr=g.allocate(world.batches.length,count)
  if(useProbes){
-  const data=new Uint8Array(g.memory.buffer,g.environment(),640*1920*4)
+  const data=reflectionPixels(g)
   const raw=atob(probes),bytes=new Uint8Array(raw.length)
   for(let i=0;i<bytes.length;i++) bytes[i]=raw.charCodeAt(i)
-  inflateSync(bytes,{out:data})
+  const rgba=inflateSync(bytes)
+  if(rgba.length===data.length)data.set(rgba)
+  else{
+   // The initial browser bundle contains a box-filtered miniature of every tile.
+   const step=Math.sqrt(data.length/rgba.length),w=atlasWidth/step
+   if(!Number.isInteger(step)||160%step)throw Error('Invalid preview')
+   const src=new Uint32Array(rgba.buffer,rgba.byteOffset,rgba.length/4)
+   const out=new Uint32Array(data.buffer,data.byteOffset,data.length/4)
+   for(let y=0;y<atlasHeight;y+=step){
+    const start=y*atlasWidth
+    for(let x=0,p=y/step*w;x<atlasWidth;x+=step)out.fill(src[p++],start+x,start+x+step)
+    for(let dy=1;dy<step;dy++)out.copyWithin(start+dy*atlasWidth,start,start+atlasWidth)
+   }
+  }
  }
  let m=new Float32Array(g.memory.buffer),mm=new Uint32Array(g.memory.buffer)
  let off=ptr/4,q=off+world.batches.length*8,first=q

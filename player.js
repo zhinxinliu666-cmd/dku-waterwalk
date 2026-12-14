@@ -6,8 +6,8 @@ import {$,ambience,press,icon,notice} from './ui.js'
 // available for browsers which cannot decode the bundled recordings.
 export function setupPlayer(sky) {
  const menu=$('player'),trigger=$('audio'),range=$('musicLevel'),nature=$('nature')
- const audio=$('score'),sources=[audio.getAttribute('src'),audio.dataset.second]
- let selected=0,loaded=0,birds=false,sequence=0,started=false,wanted=false,failed=false,backup=false
+ const audio=$('score'),sources=[audio.dataset.first||audio.getAttribute('src'),audio.dataset.second]
+ let selected=0,loaded=-1,birds=false,sequence=0,started=false,wanted=false,failed=false,backup=false
  let level=.61,resumeAfterHide=false
  try{const saved=localStorage.getItem('waterwalk-volume');if(saved&&+saved>0&&+saved<=1)level=+saved}catch{}
  range.value=Math.round(level*100)
@@ -105,7 +105,7 @@ export function setupPlayer(sky) {
   }else if(resumeAfterHide&&wanted)play(selected,true)
  })
  function unlock(e){
-  if(started||document.hidden||trigger.contains(e.target)||menu.contains(e.target)||$('dkuAlbum'))return
+  if(started||document.body.classList.contains('boot')||document.hidden||trigger.contains(e.target)||menu.contains(e.target)||$('dkuAlbum'))return
   if(e.type==='pointerdown'&&(e.pointerType!=='mouse'||e.button!==0))return
   if(e.type==='keydown'&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code))return
   play(selected)

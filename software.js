@@ -10,6 +10,10 @@ function renderer(){
    new Uint8Array(wasm.memory.buffer).set(new Uint8Array(m.base))
    return
   }
+  if(m.reflections){
+   new Uint8Array(wasm.memory.buffer,wasm.environment(),m.reflections.byteLength).set(m.reflections)
+   return
+  }
   const ptr=wasm.resize(m.w,m.h)
   if(m.colors){
    const u=new Uint32Array(wasm.memory.buffer)
@@ -35,6 +39,7 @@ export function rasterWorker(g,bin,{n,count,colorStart},onFailure){
   worker.onmessage=event=>{busy=false;complete(event.data)}
   worker.postMessage({bin,n,count,base},[base])
   return {
+   setReflections(reflections){worker.postMessage({reflections},[reflections.buffer])},
    get busy(){return busy},
    send(m,season,done){
     let transfers=[]
