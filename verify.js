@@ -131,3 +131,17 @@ for(let a of stops)for(let b of stops){
  routes++
 }
 console.log('Passed',stops.length,'ground, orbit and aerial views,',routes,'routes, pavilion crossing, collision tests, 3 lighting states, 4 seasonal palettes, facade picking, animated reflections, mesh ranges.')
+
+// Changing language only swaps display strings. All tour stops retain their IDs.
+const {stopName,stopDescription}=await import('./locale.js')
+globalThis.document={documentElement:{lang:'en'}}
+for(const place of stops){
+ assert.equal(stopName(place),place.en)
+ assert.ok(stopDescription(place)?.length>30&&!/[\u4e00-\u9fff]/.test(stopDescription(place)),place.id)
+}
+document.documentElement.lang='zh-CN'
+for(const place of stops){
+ assert.equal(stopName(place),place.name)
+ assert.equal(stopDescription(place),place.desc)
+}
+delete globalThis.document

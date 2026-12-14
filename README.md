@@ -2,7 +2,7 @@
 
 [![水岸昆杜 · 昆山杜克大学湖心亭](docs/waterwalk.jpg)](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)
 
-[进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)
+[进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)　·　[English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en)　·　[中文版](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=zh)
 
 从湖心亭出发，在昆山杜克大学的 15 个地点间漫游。沿博学大道走到图书馆，切换到夕照，再把喜欢的视角保存成明信片。
 
@@ -10,7 +10,11 @@
 
 [下载体验二维码](https://zhinxinliu666-cmd.github.io/dku-waterwalk/qr.png)
 
+Select **中 / EN** in the top right to change languages without leaving your current view. Start with **Campus map** to choose a landmark, **Orbit** to look around it, or **Auto tour** for a guided visit.
+
 ## 第一次打开
+
+右上角的 **中 / EN** 可以随时切换语言。首次访问时页面跟随浏览器语言，手动选择会保存在当前浏览器中。分享时可用 `?lang=en` 或 `?lang=zh` 指定打开时的语言。
 
 - **选地点**　打开校园地图，点「全校鸟瞰」，再点空中的地名。也可以点「自动导览」逐站游览。
 - **转头看**　用触控板双指左右滑动。使用鼠标时，按住右键拖动还能调整俯仰。

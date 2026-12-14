@@ -276,3 +276,166 @@ body.clean .panorama #campusPins{display:none}
 html,body,#scene{overscroll-behavior-x:none}
 @media(max-width:1160px){#hint>span[data-icon=mouse],#hint>span[data-icon=mouse]+i{display:none}}
 @media(max-width:880px){#hint .ico{display:none}}
+/* Language switch and layout for both short and long control labels. */
+#language{display:inline-grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;width:84px;height:46px;padding:4px;font-weight:600;font-size:13px}
+#language span{border-radius:50px;display:grid;place-items:center}
+#language:hover{background:#123858eb}
+html[lang="en"] #language span[lang="en"],html[lang="zh-CN"] #language span[lang="zh-CN"]{color:#102f49;background:white}
+.viewTools{display:flex;align-items:center;gap:inherit}
+:lang(en) #brand strong{letter-spacing:-.3px}
+:lang(en) #brand small{font-size:11px;letter-spacing:5.6px}
+:lang(en) #boot span{letter-spacing:2px}
+:lang(en) #boot small{letter-spacing:.7px}
+:lang(en) #player strong{font-size:16px;letter-spacing:0}
+:lang(en) #player .tune{padding:6px 10px;min-height:45px;height:auto;white-space:normal;gap:6px}
+:lang(en) #player .tune small{line-height:1.2}
+:lang(en) #player .musicRow:first-child>div{display:flex;flex-wrap:wrap;align-items:baseline}
+:lang(en) #player #nowPlaying{width:100%}
+:lang(en) #player #musicTime{margin:0 0 0 5px;white-space:nowrap}
+#notice,#journey{max-width:94vw}
+#notice{white-space:normal;text-align:center;width:max-content}
+#journey span{white-space:normal;min-width:0}
+#journey button{flex-shrink:0}
+#close,#info{flex-shrink:0}
+:lang(en) h2{letter-spacing:0;line-height:1.12}
+:lang(en) .action{white-space:normal;padding:0 8px}
+:lang(en) .renderOption b{white-space:nowrap}
+:lang(en) #loc .title{max-width:none}
+#en,.pager{width:fit-content}
+:lang(en) #loc .title h1{font-size:clamp(23px,2.45vw,42px);line-height:1.06;letter-spacing:-.02em;white-space:normal;text-wrap:balance;margin:11px 0 19px}
+:lang(en) #loc.long .title h1{font-size:clamp(19px,2.1vw,36px)}
+:lang(en) #loc{max-width:calc(46vw - 240px)}
+:lang(en) #hint{letter-spacing:0}
+:lang(en) .center{width:max-content}
+:lang(en) nav{width:fit-content;margin:auto}
+@media(max-width:1210px){
+ .times button span{display:none}.times button{padding:0;width:35px}
+ :lang(en) #hint{display:none}
+ :lang(en) #loc{max-width:calc(46vw - 243px)}
+}
+@media(max-width:1080px){
+ .tools{gap:6px}
+ .times{margin-right:0}
+ #audio{width:46px}#musicState{display:none}
+ .center nav button,.center nav button:last-child{font-size:14px;padding:0 11px;gap:6px}
+ :lang(en) #loc{max-width:calc(46vw - 205px)}
+}
+@media(max-width:920px){
+ .tools{gap:5px}
+ .tools .round,#language,.tools #season,.tools #quality,.tools .times{height:39px}
+ #language{width:74px;padding:3px}
+ .tools .round,#audio{width:39px}
+ .tools #season,.tools #quality{padding:0 9px;gap:6px;letter-spacing:0;font-size:13px}
+ .tools .times{padding:3px}
+ .tools .times button{height:31px;width:32px}
+ #brand .logo{width:42px}#brand{gap:7px}
+ #brand strong{font-size:18px;letter-spacing:2px}#brand small{font-size:8px;letter-spacing:.5px}
+ :lang(en) #brand small{font-size:9px;letter-spacing:4px}
+ .center nav button .ico{display:none}.center nav button:last-child .ico{display:block}
+ :lang(en) #loc{max-width:calc(46vw - 152px)}
+ :lang(en) #loc .title h1{font-size:23px}
+ :lang(en) #loc.long .title h1{font-size:18px}
+}
+@media(max-width:810px){
+ .viewTools{position:absolute;right:0;top:48px;gap:6px}
+ .tools .viewTools>:is(#quality,#season,#snap,.times){position:static;margin:0}
+ #player{top:calc(max(4vh,24px,env(safe-area-inset-top)) + 98px);max-height:calc(94vh - 128px)}
+ #journey{top:max(18vh,128px)}#notice{top:max(25vh,133px)}
+ #hint{display:none}
+ .center nav button,.center nav button:last-child{padding:0 9px;gap:4px}
+}
+@media(max-width:690px){
+ :root{--edge:clamp(10px,4vw,19px)}
+ #brand strong{font-size:17px}
+ .tools #season{padding:0 12px}
+ .tools #quality{padding:0 11px}
+ :lang(en) #loc{max-width:calc(100vw - 2 * var(--edge) - 135px)}
+ :lang(en) #loc .title h1{font-size:clamp(23px,6.2vw,30px);margin:6px 0 12px}
+ :lang(en) #loc.long .title h1{font-size:clamp(18px,4.7vw,23px)}
+ :lang(en) #loc #info{margin:0 0 2px 3px}
+ .center nav button .ico{display:block}
+ .center nav button,.center nav button:last-child{padding:0 10px}
+ :lang(en) .maplabel{left:9px;font-size:12px;gap:5px}
+ :lang(en) .choice{padding:0 10px;gap:8px;font-size:15px}
+ :lang(en) .choice i{width:22px;height:22px}
+ :lang(en) #stick{bottom:calc(var(--bottom) + 226px)}
+}
+@media(max-width:420px){
+ :root{--edge:12px}
+ #brand .logo{width:31px}
+ #brand small{font-size:7px;letter-spacing:.45px}
+ :lang(en) #brand small{font-size:8px}
+ :lang(en) .center nav button,.center nav button:last-child{padding:0 8px;font-size:13px}
+ :lang(en) #loc{max-width:calc(100vw - 2 * var(--edge) - 134px)}
+ :lang(en) .maplabel{gap:3px;left:7px}
+}
+@media(max-width:380px){
+ #brand .logo{display:none}
+ .tools #season{padding:0 9px}
+ .tools #quality{padding:0 8px}
+ .tools .viewTools{gap:4px}
+ #language{width:68px;font-size:12px}
+ .center nav button .ico{display:none}
+ .center nav button:last-child .ico{display:block}
+ :lang(en) #loc{max-width:calc(100vw - 2 * var(--edge) - 104px)}
+ :lang(en) .maplabel{font-size:12px;left:0;right:0}
+ :lang(en) .maplabel .ico{display:none}
+ :lang(en) #journey{font-size:12px;gap:4px}
+ :lang(en) #journey #arrive{margin-left:0}
+ :lang(en) .choice{font-size:14px;gap:5px;padding:0 7px}
+}
+@media(max-width:348px){
+ :root{--edge:9px}
+ .tools{gap:4px}
+ #brand strong{font-size:15px;letter-spacing:1px}
+ #brand small{font-size:7px;letter-spacing:0}
+ :lang(en) #brand small{letter-spacing:3px}
+ .tools #season{padding:0 8px}.tools #quality{padding:0 7px}
+ .tools .times button{width:30px}
+ :lang(en) .tools #quality:after{display:none}
+ :lang(en) #loc.long .title h1{font-size:17px}
+ :lang(en) #loc .title h1{font-size:21px}
+ :lang(en) #player .tune{font-size:13px}
+}
+@media(min-width:811px) and (max-width:815px) and (min-height:531px){#resetCam,#look{bottom:calc(var(--bottom) + 106px)}}
+@media(max-height:530px) and (min-width:691px){
+ :lang(en) #loc .title h1{font-size:20px;margin:4px 0 8px}
+ :lang(en) #loc.long .title h1{font-size:17px}
+ :lang(en) #stick{bottom:38%;height:66px;width:66px}
+}
+@media(max-height:530px) and (max-width:690px){
+ #loc{left:var(--edge);bottom:67px}
+ .mini{bottom:68px;right:var(--edge);width:44px;height:44px}
+ .mini :is(#mini,.expand){display:none}
+ .mini .maplabel,:lang(en) .mini .maplabel{font-size:0;gap:0;inset:0;justify-content:center}
+ .mini .maplabel .ico,:lang(en) .mini .maplabel .ico{display:block}
+ :lang(en) #loc .title h1,:lang(en) #loc.long .title h1{font-size:17px;margin:0}
+ #loc .title h1,#loc.long .title h1{font-size:18px;margin:0}
+ #loc .eyebrow{display:none}
+ #stick,:lang(en) #stick{bottom:155px;width:55px;height:55px;left:var(--edge)}
+ #stick span{width:27px;height:27px}
+ .center{left:50%;bottom:9px}
+ #resetCam,#look{bottom:145px}
+}
+@media(min-width:691px) and (max-width:1280px){
+ html[lang="zh-CN"] #loc.long .title h1{font-size:clamp(17px,2vw,25px);letter-spacing:.3px}
+ html[lang="zh-CN"] #en{max-width:200px;line-height:1.35}
+}
+@media(max-width:380px){
+ :lang(en) .maplabel{justify-content:center}
+}
+@media(min-width:1211px) and (max-width:2000px){
+ :lang(en) #hint{gap:7px;font-size:12px}
+ :lang(en) #hint>span[data-icon=mouse],:lang(en) #hint>span[data-icon=mouse]+i{display:none}
+}
+/* Keep full landmark names readable next to the compact map pins. */
+html:lang(en) .atlas .spot{letter-spacing:0;padding:0 6px}
+html:lang(en) .atlas #list button{white-space:normal;line-height:1.26;text-align:left;min-width:0;gap:7px}
+html:lang(en) .atlas .legend{flex-wrap:wrap;row-gap:6px}
+html:lang(en) .row>span{max-width:58%;text-align:right}
+html:lang(en) .row kbd{white-space:nowrap}
+@media(max-width:690px){
+ html:lang(en) .atlas .mapBox:after{content:'Swipe the map and tap a place to visit.'}
+ html:lang(en) .atlas #list button{min-height:44px;gap:5px}
+ html:lang(en) .atlas .mapMode button{min-height:38px}
+}

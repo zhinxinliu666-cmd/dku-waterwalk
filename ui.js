@@ -1,3 +1,4 @@
+import {isEnglish,t,stopName} from './locale.js'
 import {stops,lake,POOLS,WP} from './scene.js'
 export const $=id=>document.getElementById(id)
 const paths={
@@ -33,6 +34,7 @@ const paths={
 export function icon(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" class="ico"><path d="'+paths[k]+'" '+(k==='play'?'fill="currentColor"':k==='pause'?'style="stroke-width:3.5"':'')+'/></svg>'}
 export function initUI(){
  document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
+ $('sheet').setAttribute('aria-labelledby','sheetTitle')
  $('close').onclick=()=>$('sheet').close()
  $('sheet').onclick=e=>{if(e.target===$('sheet')){let r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}
 }
@@ -45,14 +47,54 @@ export function press(el,p){el.setAttribute('aria-pressed',String(p))}
 export function label(el,text){el.title=text;el.setAttribute('aria-label',text)}
 const official=new Set(['AB','CC','IB','LIB','CCT','SPC','VCT','WDR','ADB'])
 export function displayStop(i){
- let spot=stops[i];$('loc').classList.toggle('long',spot.name.length>4);$('num').textContent=String(i+1).padStart(2,'0');$('name').textContent=spot.name;$('en').textContent=(official.has(spot.id)?spot.id+' · ':'')+spot.en
+ const spot=stops[i],name=stopName(spot),hasCode=official.has(spot.id)
+ $('loc').classList.toggle('long',name.length>(isEnglish()?14:4))
+ $('num').textContent=String(i+1).padStart(2,'0')
+ $('name').textContent=name
+ $('en').textContent=t((hasCode?spot.id+' · ':'')+spot.en,hasCode?'DKU · '+spot.id:'DKU · Campus')
 }
 let tm
 export function notice(txt,ms=1800){clearTimeout(tm);$('notice').textContent=txt;$('notice').classList.add('on');tm=setTimeout(()=>$('notice').classList.remove('on'),ms)}
 export function guide(){
- const rows=[['原地左右转头','触控板双指横滑'],['移动位置','按住触控板或左键拖动'],['调整方向和俯仰','右键拖动或 Shift + 左键'],['绕建筑旋转','O'],['切换拖动方式','Q'],['步行','W A S D'],['快速移动','Shift'],['缩放视野','滚轮或双指捏合'],['打开地图','M'],['切换前九站','1 ~ 9'],['四季风景','C'],['拍摄明信片','P'],['回到当前地点起点','R'],['隐藏或显示界面','H']]
- let tips=rows.map(([action,key])=>'<div class="row">'+action+'<span>'+(key.includes('或')||key.includes('拖动')||key.includes('横滑')?key:key.split(' ').map(v=>'<kbd>'+v+'</kbd>').join(''))+'</span></div>').join('')
- popup('How to explore','漫游操作',tips+'<p class="small">打开校园地图，选「全校鸟瞰」查看全校布局，点击空中地名即可抵达。首次点击或拖动会开启轻音乐。点右上角「音乐」可以暂停、换曲、调音量或叠加自然声。在「漫游」中，用两根手指轻轻左右滑动触控板即可原地转头。按住触控板或鼠标左键拖动可以平移，捏合或张开两指可缩放。想看其他角度，按住右键或 Shift 加左键拖动，左右转向、上下调整俯仰。也可在右下角选「转向」或按 Q 让左键转向，此时右键改为平移。触屏可用双指平移和捏合缩放。选「环绕」后左键默认绕地标旋转。选「鸟瞰」后可以拖动地图，对准中心圆点再点「落地」。电脑上双击地面、触屏上轻点地面可以沿路走过去。点击建筑，选「环绕查看」就能绕到侧面和背面，也可以选「步行前往」。点水面会泛起涟漪，点博学大道的喷泉会升高水柱。触屏可以用左侧摇杆，拖动画面可中断行走与导览。</p><p class="small">校园外景参考学校发布的<a target="_blank" rel="noopener" href="https://www.dukekunshan.edu.cn/about/maps-directions/">校园地图</a>与<a target="_blank" rel="noopener" href="https://www.dukekunshan.edu.cn/zh-hans/photo-gallery/">建筑照片</a>。楼层与外观参考<a target="_blank" rel="noopener" href="https://news.dukekunshan.edu.cn/zh-hans/campus-news/a-look-inside-duke-kunshans-bigger-and-better-campus/">二期校园介绍</a>、<a target="_blank" rel="noopener" href="https://www.sz-epia.cn/ab03/%E7%8E%AF%E5%A2%83%E5%BD%B1%E5%93%8D%E6%8A%A5%E5%91%8A%E8%A1%A8%EF%BC%88%E6%98%86%E5%B1%B1%E6%9D%9C%E5%85%8B%E5%A4%A7%E5%AD%A6%E4%BA%8C%E6%9C%9F%E5%BB%BA%E8%AE%BE%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE%EF%BC%89.pdf#page=6">建设资料</a>与<a target="_blank" rel="noopener" href="https://athletics.dukekunshan.edu.cn/sport-complex/facilities/">体育设施介绍</a>。楼高、步道与绿化为近似还原，现场通行请以校方指引为准。</p><button id="hide" class="action">'+icon('eye')+'隐藏界面</button>')
+ const rows=[
+  [t('原地左右转头','Look around'),t('触控板双指横滑','Swipe sideways with two fingers on the trackpad')],
+  [t('移动位置','Pan'),t('按住触控板或左键拖动','Click and drag')],
+  [t('调整方向和俯仰','Turn and tilt'),t('右键拖动或 Shift + 左键','Right-drag or Shift + drag')],
+  [t('缩放视野','Zoom'),t('滚轮或双指捏合','Use the wheel or pinch')],
+  [t('绕建筑旋转','Orbit a landmark'),'O'],
+  [t('切换拖动方式','Switch between pan and turn'),'Q'],
+  [t('步行','Walk'),'W A S D'],
+  [t('快速移动','Move faster'),'Shift'],
+  [t('打开地图','Open the map'),'M'],
+  [t('切换前九站','Visit stops 1–9'),'1 ~ 9'],
+  [t('四季风景','Change season'),'C'],
+  [t('拍摄明信片','Take a postcard'),'P'],
+  [t('回到当前地点起点','Reset the view'),'R'],
+  [t('隐藏或显示界面','Hide or show controls'),'H']
+ ]
+ const tips=rows.map(([action,key])=>{
+  const value=/^[A-Z0-9 ~]+$|^Shift$/.test(key)?key.split(' ').map(v=>'<kbd>'+v+'</kbd>').join(''):key
+  return '<div class="row">'+action+'<span>'+value+'</span></div>'
+ }).join('')
+ const help=t(
+  '<p class="small">打开校园地图，选「全校鸟瞰」查看全校布局，点击空中地名即可抵达。首次点击或拖动会开启轻音乐。点右上角「音乐」可以暂停、换曲、调音量或叠加自然声。在「漫游」中，用两根手指轻轻左右滑动触控板即可原地转头。按住触控板或鼠标左键拖动可以平移，捏合或张开两指可缩放。想看其他角度，按住右键或 Shift 加左键拖动，左右转向、上下调整俯仰。也可在右下角选「转向」或按 Q 让左键转向，此时右键改为平移。触屏可用双指平移和捏合缩放。选「环绕」后左键默认绕地标旋转。选「鸟瞰」后可以拖动地图，对准中心圆点再点「落地」。电脑上双击地面、触屏上轻点地面可以沿路走过去。点击建筑，选「环绕查看」就能绕到侧面和背面，也可以选「步行前往」。点水面会泛起涟漪，点博学大道的喷泉会升高水柱。触屏可以用左侧摇杆，拖动画面可中断行走与导览。</p>',
+  '<p class="small"><b>Getting started</b><br>Open the campus map and choose Overview. Select a floating label to visit that spot. Choose Auto tour to explore hands-free. Drag the view to pause.</p>'+
+  '<p class="small"><b>On your phone</b><br>Use the joystick to walk. Select Pan or Turn to change what a one-finger drag does. Drag with two fingers to pan, or pinch to zoom. Tap a path or lawn to walk there.</p>'+
+  '<p class="small"><b>On a computer</b><br>In Walk mode, swipe sideways on a trackpad with two fingers to turn in place. To move, press down and drag. Select Turn to swap the left and right mouse buttons. Double-click the ground to walk to that spot.</p>'+
+  '<p class="small"><b>Explore from above</b><br>Choose Orbit and drag to circle the current landmark. In Aerial view, center the dot over an open area and choose Land to return to ground level.</p>'+
+  '<p class="small"><b>Along the way</b><br>Select a building for more views or directions. Tap the water for ripples or the fountains on Academic Avenue for a higher spray. Music starts with your first tap or drag. Open the music panel to pause, switch tracks, adjust the volume or add nature sounds.</p>'
+ )
+ const ref=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+'</a>'
+ const map=ref('https://www.dukekunshan.edu.cn/about/maps-directions/',t('校园地图','campus map'))
+ const photos=ref(t('https://www.dukekunshan.edu.cn/zh-hans/photo-gallery/','https://www.dukekunshan.edu.cn/photo-gallery/'),t('建筑照片','photos'))
+ const phase=ref('https://news.dukekunshan.edu.cn/zh-hans/campus-news/a-look-inside-duke-kunshans-bigger-and-better-campus/',t('二期校园介绍','Phase II overview'))
+ const docs=ref('https://www.sz-epia.cn/ab03/%E7%8E%AF%E5%A2%83%E5%BD%B1%E5%93%8D%E6%8A%A5%E5%91%8A%E8%A1%A8%EF%BC%88%E6%98%86%E5%B1%B1%E6%9D%9C%E5%85%8B%E5%A4%A7%E5%AD%A6%E4%BA%8C%E6%9C%9F%E5%BB%BA%E8%AE%BE%E5%B7%A5%E7%A8%8B%E9%A1%B9%E7%9B%AE%EF%BC%89.pdf#page=6',t('建设资料','planning records'))
+ const sports=ref('https://athletics.dukekunshan.edu.cn/sport-complex/facilities/',t('体育设施介绍','athletics facilities guide'))
+ const sources=t(
+  '校园外景参考学校发布的'+map+'与'+photos+'。楼层与外观参考'+phase+'、'+docs+'与'+sports+'。楼高、步道与绿化为近似还原，现场通行请以校方指引为准。',
+  'The model draws on the DKU '+map+', '+photos+', '+phase+', '+docs+' and '+sports+'. Building heights, paths and landscaping are approximate. Follow campus signs when you visit.'
+ )
+ popup(t('How to explore','DKU Waterwalk'),t('漫游操作','How to explore'),(isEnglish()?help+tips:tips+help)+'<p class="small">'+sources+'</p><button id="hide" class="action">'+icon('eye')+t('隐藏界面','Hide controls')+'</button>')
  $('hide').onclick=()=>{$('sheet').close();document.body.classList.add('clean')}
 }
 const mapX=-166,mapZ=-182,mapW=756,mapH=432
@@ -99,7 +141,12 @@ export function mapDraw(canvas,world,cam,small,itinerary=[]){
   c.beginPath();c.arc(0,0,7.5,0,Math.PI*2);c.fillStyle='#1378db';c.strokeStyle='white';c.lineWidth=2.25;c.fill();c.stroke();c.restore()
   c.textAlign='center';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='#f8fbf5ee'
   c.fillStyle='#304d5a';c.font='bold 11.4px system-ui,sans-serif'
-  for(let [text,x,z] of [['研究生中心',204,-11],['一期学生公寓',0,-50],['教师公寓',-115,-49],['主草坪',360,124],['南门',362,230],['员工中心',510,119],['SVB I',106,-110],['SVB II',204,-110]]){
+  for(let [text,x,z] of [
+   [t('研究生中心','Graduate Center'),204,-11],[t('一期学生公寓','Phase I Halls'),0,-50],
+   [t('教师公寓','Faculty Housing'),-115,-49],[t('主草坪','Main Lawn'),360,124],
+   [t('南门','South Gate'),362,230],[t('员工中心','Staff Center'),510,119],
+   ['SVB I',106,-110],['SVB II',204,-110]
+  ]){
    c.strokeText(text,x,z);c.fillText(text,x,z)
   }
   c.fillStyle='#315467';c.font='bold 12px Arial';c.textAlign='center';c.fillText('N',-121,-142);c.beginPath();c.moveTo(-121,-137);c.lineTo(-128,-115);c.lineTo(-121,-119);c.lineTo(-114,-115);c.fill()
@@ -107,19 +154,29 @@ export function mapDraw(canvas,world,cam,small,itinerary=[]){
 }
 export function showMap(world,cam,index,go,walkTo,showCampus){
  let dots='',list=''
- const anchors={CC:[-53,74],AVE:[283,60],SF:[502,-84],CCT:[345,24],SQ:[361,196],VCT:[427,169],RH:[347,-82],WP:[10,37]}
- const names={WDR:'研究院',RH:'二期本科生公寓',SPC:'体育馆'}
+ const anchors={CC:[-53,74],AVE:[283,60],SF:[502,-84],CCT:[345,24],SQ:[361,196],VCT:[427,164],RH:[347,-82],WP:[10,37]}
+ // Short labels keep adjacent pins separate at the minimum plan width.
+ const names=t(
+  {WDR:'研究院',RH:'二期本科生公寓',SPC:'体育馆'},
+  {WP:'Pavilion',AB:'Academic',CC:'Conference',IB:'Innovation',AQ:'Quad',SQ:'Square',
+   CCT:'Community',SPC:'Sports',AVE:'Avenue',RH:'Undergrad Halls',SF:'Soccer',
+   VCT:'Visitor',WDR:'Institute',ADB:'Admin'}
+ )
  const colors={AB:'study',IB:'study',WDR:'study',LIB:'study',SPC:'sport',SF:'sport',RH:'sport',AQ:'place',AVE:'place',SQ:'place'}
  stops.forEach((s,i)=>{
   const [x,z]=anchors[s.id]||s.anchor
-  const a=index===i?'active':'',l=(x-mapX)/mapW*100,t=(z-mapZ)/mapH*100
-  const cls=colors[s.id]||'venue'
-  dots+='<button data-dest="'+i+'" class="spot '+cls+' '+a+'" style="left:'+l+'%;top:'+t+'%" aria-label="前往'+s.name+'" title="'+s.name+'">'+(names[s.id]||s.name)+'</button>'
-  list+='<button class="'+cls+' '+a+'" data-dest="'+i+'"><span></span>'+s.name+'<small>'+(official.has(s.id)?s.id:'')+'</small></button>'
+  const a=index===i?'active':'',l=(x-mapX)/mapW*100,top=(z-mapZ)/mapH*100
+  const cls=colors[s.id]||'venue',name=stopName(s)
+  dots+='<button data-dest="'+i+'" class="spot '+cls+' '+a+'" style="left:'+l+'%;top:'+top+'%" aria-label="'+t('前往','Go to ')+name+'" title="'+name+'">'+(names[s.id]||name)+'</button>'
+  list+='<button class="'+cls+' '+a+'" data-dest="'+i+'"><span></span>'+name+'<small>'+(official.has(s.id)?s.id:'')+'</small></button>'
  })
- const orient='<div class="orientation">上北下南，西侧为一期湖区，东侧为二期。从南门向北看，主草坪左侧是图书馆，右侧是行政楼。 <a href="https://dnas.dukekunshan.edu.cn/wp-content/uploads/2024/05/DKU-campus-map-PDF.pdf" target="_blank" rel="noopener noreferrer">校方总图 ↗</a></div>'
- const key='<div class="legend"><span class="study">教学科研</span><span class="venue">公共服务</span><span class="sport">生活运动</span><span class="place">广场道路</span></div>'
- popup('Campus map','校园地图','<div class="mapMode"><button id="jumpMode" aria-pressed="true">'+icon("air")+'切换视角</button><button id="pathMode" aria-pressed="false">'+icon("walk")+'步行前往</button><button id="overviewBtn">全校鸟瞰</button></div>'+orient+'<div class="atlasLayout"><div class="mapBox"><div class="scroller" id="atlasScroll"><div id="plan"><canvas width="1890" height="1080" id="chart"></canvas>'+dots+'</div></div>'+key+'</div><div id="list">'+list+'</div></div>','atlas')
+ const orient='<div class="orientation">'+t(
+  '上北下南，西侧为一期湖区，东侧为二期。从南门向北看，主草坪左侧是图书馆，右侧是行政楼。',
+  'North is up. The Phase I lake is to the west and Phase II to the east. From the South Gate, face north across the Main Lawn. The Library is on your left and the Administration Building on your right.'
+ )+' <a href="https://dnas.dukekunshan.edu.cn/wp-content/uploads/2024/05/DKU-campus-map-PDF.pdf" target="_blank" rel="noopener noreferrer">'+t('校方总图','Official map')+' ↗</a></div>'
+ const key='<div class="legend"><span class="study">'+t('教学科研','Academics')+'</span><span class="venue">'+t('公共服务','Services')+'</span><span class="sport">'+t('生活运动','Campus life')+'</span><span class="place">'+t('广场道路','Outdoors')+'</span></div>'
+ const controls='<div class="mapMode"><button id="jumpMode" aria-pressed="true">'+icon('air')+t('切换视角','Jump')+'</button><button id="pathMode" aria-pressed="false">'+icon('walk')+t('步行前往','Walk to')+'</button><button id="overviewBtn">'+t('全校鸟瞰','Overview')+'</button></div>'
+ popup(t('Campus map','DKU Waterwalk'),t('校园地图','Campus map'),controls+orient+'<div class="atlasLayout"><div class="mapBox"><div class="scroller" id="atlasScroll"><div id="plan"><canvas width="1890" height="1080" id="chart"></canvas>'+dots+'</div></div>'+key+'</div><div id="list">'+list+'</div></div>','atlas')
  mapDraw($('chart'),world,cam,false,world.itinerary)
  const sc=$('atlasScroll')
  sc.scrollLeft=$('plan').querySelector('.active').offsetLeft-sc.clientWidth*.5
