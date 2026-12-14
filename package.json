@@ -1,0 +1,20 @@
+{
+  "name": "dku-waterwalk",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "dependencies": {
+    "three": "0.180.0",
+    "esbuild": "0.25.10",
+    "assemblyscript": "0.28.8"
+  },
+  "scripts": {
+    "build": "asc lake.ts -o dist/lake.wasm --runtime stub -O3 --noAssert --enable bulk-memory && esbuild app.js --bundle --minify --target=es2020 --outfile=dist/app.js",
+    "test": "node verify.js",
+    "pages": "npm run build && npm test && node pages.js",
+    "bake": "node bake.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
