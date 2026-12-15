@@ -2,10 +2,23 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {route,volumes,pickRay} from './walk.js'
-import {wheelGesture,viewportSize,groundPoint,aerialDelta,landing,slide,grab,dragTurns,nextFov,pair,turn,inspection,focusHeight,minOrbit} from "./navigation.js"
+import {entryDefaults,wheelGesture,viewportSize,groundPoint,aerialDelta,landing,slide,grab,dragTurns,nextFov,pair,turn,inspection,focusHeight,minOrbit} from "./navigation.js"
 import {build,canWalk,stops,WP} from './scene.js'
 import {mount,view,aerial,draw,projector,focal,fullReflections,reflectionPixels} from './engine.js'
 import {packGeometry,selectRanges} from './gpu.js'
+
+// Fresh touch visits start in HD and turn in place, even on four-core phones.
+const phone={hardwareConcurrency:4,deviceMemory:4,maxTouchPoints:5}
+assert.deepEqual(entryDefaults(phone,true,false,null),{touch:true,quality:1})
+assert.deepEqual(entryDefaults(phone,false,false,undefined),{touch:true,quality:1})
+assert.deepEqual(entryDefaults(phone,true,false,'invalid'),{touch:true,quality:1})
+for(const level of ['0','1','2']){
+ assert.deepEqual(entryDefaults(phone,true,false,level),{touch:true,quality:Number(level)})
+}
+assert.deepEqual(entryDefaults(phone,false,true,null),{touch:false,quality:0})
+assert.deepEqual(entryDefaults({hardwareConcurrency:8},false,true,null),{touch:false,quality:1})
+assert.equal(dragTurns(entryDefaults(phone,true,false,null).touch,0),true)
+assert.equal(dragTurns(entryDefaults(phone,false,true,null).touch,0),false)
 
 // A real trackpad burst can begin and end with a small diagonal component.
 const input=wheelGesture()

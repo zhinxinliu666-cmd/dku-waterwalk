@@ -55,8 +55,13 @@ export function displayStop(i){
 }
 let tm
 export function notice(txt,ms=1800){clearTimeout(tm);$('notice').textContent=txt;$('notice').classList.add('on');tm=setTimeout(()=>$('notice').classList.remove('on'),ms)}
-export function guide(){
- const rows=[
+export function guide(touch=false){
+ const rows=touch?[
+  [t('环顾四周','Look around'),t('选「转向」，单指滑动','Turn · Drag with one finger')],
+  [t('平移','Pan'),t('双指平移，或选「拖动」后单指滑动','Drag with two fingers or select Pan and use one finger')],
+  [t('缩放视野','Zoom'),t('双指捏合或张开','Pinch or spread two fingers')],
+  [t('步行','Walk'),t('用左侧摇杆或轻点地面','Use the joystick or tap the ground')]
+ ]:[
   [t('原地左右转头','Look around'),t('触控板双指横滑','Swipe sideways with two fingers on the trackpad')],
   [t('移动位置','Pan'),t('按住触控板或左键拖动','Click and drag')],
   [t('调整方向和俯仰','Turn and tilt'),t('右键拖动或 Shift + 左键','Right-drag or Shift + drag')],
@@ -76,7 +81,10 @@ export function guide(){
   const value=/^[A-Z0-9 ~]+$|^Shift$/.test(key)?key.split(' ').map(v=>'<kbd>'+v+'</kbd>').join(''):key
   return '<div class="row">'+action+'<span>'+value+'</span></div>'
  }).join('')
- const help=t(
+ const help=touch?t(
+  '<p class="small">打开漫游时默认选中「转向」。轻点校园地图可切换地点，选「环绕」可以绕着建筑看。点右上方的画质按钮可选择流畅、高清或超清。首次轻点或滑动后会播放音乐。</p>',
+  '<p class="small">The tour opens in Turn mode. Use the campus map to visit a landmark or select Orbit to see it from other angles. The quality button lets you choose Lite, HD or Ultra. Music starts on your first tap or swipe.</p>'
+ ):t(
   '<p class="small">打开校园地图，选「全校鸟瞰」查看全校布局，点击空中地名即可抵达。首次点击或拖动会开启轻音乐。点右上角「音乐」可以暂停、换曲、调音量或叠加自然声。在「漫游」中，用两根手指轻轻左右滑动触控板即可原地转头。按住触控板或鼠标左键拖动可以平移，捏合或张开两指可缩放。想看其他角度，按住右键或 Shift 加左键拖动，左右转向、上下调整俯仰。也可在右下角选「转向」或按 Q 让左键转向，此时右键改为平移。触屏可用双指平移和捏合缩放。选「环绕」后左键默认绕地标旋转。选「鸟瞰」后可以拖动地图，对准中心圆点再点「落地」。电脑上双击地面、触屏上轻点地面可以沿路走过去。点击建筑，选「环绕查看」就能绕到侧面和背面，也可以选「步行前往」。点水面会泛起涟漪，点博学大道的喷泉会升高水柱。触屏可以用左侧摇杆，拖动画面可中断行走与导览。</p>',
   '<p class="small"><b>Getting started</b><br>Open the campus map and choose Overview. Select a floating label to visit that spot. Choose Auto tour to explore hands-free. Drag the view to pause.</p>'+
   '<p class="small"><b>On your phone</b><br>Use the joystick to walk. Select Pan or Turn to change what a one-finger drag does. Drag with two fingers to pan, or pinch to zoom. Tap a path or lawn to walk there.</p>'+

@@ -4,7 +4,7 @@ import {route,routeLength,volumes,pickRay,wet} from './walk.js'
 import {pickPool,ripple,burst,fxPass} from './fx.js'
 import {selectSeason,takePhoto} from './photograph.js'
 let goal=-1,span=0,bridgeWalk=false,areas,season=2
-import {wheelGesture,viewportSize,qualityNames,aerialDelta,grab,dragTurns,nextFov,groundPoint,pair,landing,inspection,focusHeight,minOrbit,turn} from './navigation.js'
+import {entryDefaults,wheelGesture,viewportSize,qualityNames,aerialDelta,grab,dragTurns,nextFov,groundPoint,pair,landing,inspection,focusHeight,minOrbit,turn} from './navigation.js'
 import {rasterWorker} from './software.js'
 import {build,stops,canWalk,district,WP} from './scene.js'
 import wasm from './dist/lake.wasm'
@@ -17,9 +17,12 @@ const dialog=$('sheet'),overlay=$('overlay'),paint=overlay.getContext('2d')
 let scene=$('scene'),ctx,gpu,g,world
 let W=max(1,innerWidth),H=max(1,innerHeight),cur=0,sky=0,orbit=false,inspect=false,tour=false
 let cam,fly,auto=[],target,routeTimer=0,tourCam,fwd=0,side=0,stepTime=0,keys=new Set()
-let dirty=true,quick=false,last=0,lastMotion=-1e4,lastWater=0,stuck=-2000,quality=(navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4)?0:1
+let savedQuality
+try{savedQuality=localStorage.getItem('dku-quality3')}catch{}
+const entry=entryDefaults(navigator,matchMedia('(pointer: coarse)').matches,matchMedia('(pointer: fine)').matches,savedQuality)
+let quality=entry.quality
+let dirty=true,quick=false,last=0,lastMotion=-1e4,lastWater=0,stuck=-2000
 let contacts=new Map(),joystick=null
-try{let q=localStorage.getItem('dku-quality3');if(q!=null&&/^[0-2]$/.test(q))quality=Number(q)}catch{}
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const request=()=>{dirty=true}
 const current=()=>performance.now()
@@ -358,15 +361,28 @@ function tap(x,y,mouse=false){
  let a=$('tap');a.style.left=(x-8)+'px';a.style.top=(y-8)+'px';a.animate([{transform:'scale(.6,.25)',opacity:1},{transform:'scale(3.2,1.28)',opacity:0}],{duration:520})
 }
 
-let preferredTurn=false,lookMode=false,pinch=null,coast=null,safariScale=0,lastPinch=-1000,nextIdle=0
+let preferredTurn=entry.touch,lookMode=preferredTurn,pinch=null,coast=null,safariScale=0,lastPinch=-1000,nextIdle=0
 const wheelInput=wheelGesture()
 let lastFloorTap=null
 let scrollAmount=0,scrollX=0,scrollY=0
 function setLook(on){
  lookMode=on
  press($('panMode'),!on);press($('turnMode'),on)
- const rot=orbit?tr('环绕','orbit'):tr('转向','turn')
  $('dragAction').textContent=tr('转向','Turn')
+ scene.style.cursor=''
+ scene.classList.toggle('looking',on)
+ if(entry.touch){
+  const turnHint=orbit?tr('单指滑动环绕地标','Drag with one finger to orbit'):tr('单指滑动环顾四周','Drag with one finger to look around')
+  const panHint=tr('单指拖动平移','Drag with one finger to pan')
+  $('panMode').title=panHint
+  $('turnMode').title=turnHint
+  $('dragHint').textContent=on?turnHint:panHint
+  $('swipeHint').textContent=tr('双指平移','Pan with two fingers')
+  $('otherHint').textContent=''
+  scene.setAttribute('aria-label',(on?turnHint:panHint)+tr('，双指平移或捏合缩放','. Drag with two fingers to pan or pinch to zoom.'))
+  return
+ }
+ const rot=orbit?tr('环绕','orbit'):tr('转向','turn')
  $('dragHint').textContent=on?tr('左键','Left drag to ')+rot:tr('按住拖动平移','Drag to pan')
  $('swipeHint').textContent=orbit?tr('双指横滑旋转','Swipe to orbit'):tr('双指横滑转头','Swipe to turn')
  $('otherHint').textContent=on?tr('右键平移','Right drag to pan'):tr('右键','Right drag to ')+rot
@@ -374,13 +390,12 @@ function setLook(on){
  const hints=['swipeHint','dragHint','otherHint'].map(id=>$(id).textContent)
  hints.push(tr('双指捏合或滚轮缩放','Pinch or scroll to zoom'))
  scene.setAttribute('aria-label',hints.join(tr('，','. ')))
- scene.style.cursor=''
- scene.classList.toggle('looking',on)
 }
 function chooseLook(on){
  cleanInput();halt()
  if(!inspect)preferredTurn=on
  setLook(on)
+ if(entry.touch){notice($(on?'turnMode':'panMode').title,1200);return}
  notice(on?tr('左键改变角度 · 右键平移','Left drag to look around · Right drag to pan'):tr('左键拖动平移 · 右键改变角度','Left drag to pan · Right drag to look around'),1200)
 }
 function dragView(x,y,dx,dy,look){
@@ -592,7 +607,7 @@ function controls(){
  $('show').onclick=()=>document.body.classList.remove('clean')
  $('mapBtn').onclick=()=>{cleanInput();clearTip();world.itinerary=auto;showMap(world,orbit&&target?{x:target.x,z:target.z,yaw:cam.yaw}:cam,cur,(i)=>go(i,panorama?false:orbit),walkTo,showCampus)}
  $('info').onclick=()=>story(cur,true)
- $('help').onclick=()=>{cleanInput();guide()}
+ $('help').onclick=()=>{cleanInput();guide(entry.touch)}
  $('full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{document.body.classList.add('clean');notice(tr('已隐藏界面，点右上角可恢复','Controls hidden. Tap the top right to show them.'))}

@@ -5,6 +5,14 @@ import {focal} from './engine.js'
 const {abs,sin,cos,tan,exp,max,min,PI,hypot,sqrt,atan,atan2}=Math
 const clamp=(x,l,h)=>min(h,max(l,x))
 export const qualityNames=['流畅','高清','超清']
+// Decide once on entry so rotation, resizing and switching landmarks do not
+// undo a visitor's choice. A narrow mouse window is still a desktop.
+export function entryDefaults(device,coarse,fine,saved){
+ const touch=coarse||(!fine&&device.maxTouchPoints>0)
+ const limited=device.deviceMemory<=4||device.hardwareConcurrency<=4
+ const quality=saved!=null&&/^[0-2]$/.test(saved)?Number(saved):touch||!limited?1:0
+ return {touch,quality}
+}
 export function viewportSize(w,h,dpr,webgl,level,active=false,photo=false){
  const desktop=w>=980||w*h>930000, long=max(w,h)
  let area,ratio

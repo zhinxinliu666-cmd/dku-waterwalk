@@ -21,6 +21,10 @@ Select **中 / EN** in the top right to change languages without leaving your cu
 
 ## 第一次打开
 
+手机默认开启「高清」和「转向」。单指滑动可以环顾四周，双指平移或捏合缩放。选择「拖动」可改为单指平移。重新打开时默认回到「转向」，手动选择的画质会在当前浏览器中保留。
+
+On touchscreens, the tour starts in **Turn** mode with **HD** as the default quality. Drag with one finger to look around, drag with two to pan, or pinch to zoom. Choose **Pan** for one-finger panning. Your browser remembers your quality setting.
+
 右上角的 **中 / EN** 可以随时切换语言。首次访问时页面跟随浏览器语言，手动选择会保存在当前浏览器中。分享时可用 `?lang=en` 或 `?lang=zh` 指定打开时的语言。
 
 - **选地点**　打开校园地图，点「全校鸟瞰」，再点空中的地名。也可以点「自动导览」逐站游览。
