@@ -5,6 +5,7 @@ import {route,volumes,pickRay} from './walk.js'
 import {entryDefaults,wheelGesture,viewportSize,groundPoint,aerialDelta,landing,slide,grab,dragTurns,nextFov,pair,turn,inspection,focusHeight,minOrbit} from "./navigation.js"
 import {build,canWalk,stops,WP} from './scene.js'
 import {mount,view,aerial,draw,projector,focal,fullReflections,reflectionPixels} from './engine.js'
+import {arrivalCamera} from './arrival.js'
 import {packGeometry,selectRanges} from './gpu.js'
 
 // Fresh touch visits start in HD and turn in place, even on four-core phones.
@@ -29,6 +30,22 @@ assert.equal(input.read({deltaX:0,deltaY:2},160),null)
 assert.deepEqual(input.read({deltaX:0,deltaY:-1,deltaMode:1},400),{kind:'zoom',amount:-17})
 assert.deepEqual(input.read({deltaX:30,deltaY:-6,ctrlKey:true},410),{kind:'pinch',amount:-6})
 assert.deepEqual(input.read({deltaX:45,deltaY:0},490),{kind:'turn',amount:45})
+// The camera must descend continuously with the landmark in frame, finishing
+// at exactly the existing viewpoint. Check portrait and landscape projections.
+for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024]]){
+ const end=width<height?{...view(0),x:11.9,y:1.88,z:1.24,fov:77}:view(0)
+ let lastHeight=Infinity
+ for(let step=0;step<=100;step++){
+  const cam=arrivalCamera(end,width/height,step/100)
+  assert(Object.values(cam).every(Number.isFinite))
+  assert(cam.y<=lastHeight&&cam.y>=end.y)
+  if(step===0)assert(cam.y>300)
+  if(step===100)assert.deepEqual(cam,end)
+  const [x,y,d]=projector(cam,width,height)(WP[0],4,WP[1])
+  assert(d>0&&x>width*.1&&x<width*.9&&y>height*.12&&y<height*.88)
+  lastHeight=cam.y
+ }
+}
 const world=build()
 const g=mount(world,fs.readFileSync('dist/lake.wasm'))
 // The deferred browser asset must restore exactly the original baked reflections.

@@ -4,6 +4,8 @@
 
 [进入三维校园](https://zhinxinliu666-cmd.github.io/dku-waterwalk/)　·　[轻量图集](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lite=1)　·　[English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en)　·　[中文版](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=zh)
 
+[手机和电脑均可直接打开 Hugging Face 版](https://zhixinjasmineliu-dku-waterwalk.static.hf.space/)
+
 从湖心亭出发，在昆山杜克大学的 15 个地点间漫游。沿博学大道走到图书馆，切换到夕照，再把喜欢的视角保存成明信片。
 
 <a href="https://zhinxinliu666-cmd.github.io/dku-waterwalk/"><img src="docs/qr.png" alt="扫码打开校园漫游" width="180"></a>
@@ -21,11 +23,15 @@ Select **中 / EN** in the top right to change languages without leaving your cu
 
 ## 第一次打开
 
+手机打开时，镜头会从校园上空飞到湖心亭。轻点「跳过」可以直接到湖边，开启「减少动态效果」后也会直接到达。落地后，单指滑动环顾、双指捏合缩放、轻点步道行走。点一下湖心亭，可以沿栈道走进亭子。
+
 手机默认开启「高清」和「转向」。单指滑动可以环顾四周，双指平移或捏合缩放。选择「拖动」可改为单指平移。重新打开时默认回到「转向」，手动选择的画质会在当前浏览器中保留。
+
+New visitors start in Chinese. Use **中 / EN** or open the [English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en). Tap **Skip** during the aerial approach to go straight to the lake, then tap the pavilion to walk inside.
 
 On touchscreens, the tour starts in **Turn** mode with **HD** as the default quality. Drag with one finger to look around, drag with two to pan, or pinch to zoom. Choose **Pan** for one-finger panning. Your browser remembers your quality setting.
 
-右上角的 **中 / EN** 可以随时切换语言。首次访问时页面跟随浏览器语言，手动选择会保存在当前浏览器中。分享时可用 `?lang=en` 或 `?lang=zh` 指定打开时的语言。
+右上角的 **中 / EN** 可以随时切换语言。首次访问时默认显示中文，手动选择会保存在当前浏览器中。分享时可用 `?lang=en` 或 `?lang=zh` 指定打开时的语言。
 
 - **选地点**　打开校园地图，点「全校鸟瞰」，再点空中的地名。也可以点「自动导览」逐站游览。
 - **转头看**　用触控板双指左右滑动。使用鼠标时，按住右键拖动还能调整俯仰。
