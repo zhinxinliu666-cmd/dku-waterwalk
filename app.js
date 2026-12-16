@@ -1,4 +1,5 @@
 import {isEnglish,t as tr,stopName,stopDescription} from './locale.js'
+import {arrivalCamera} from './arrival.js'
 import {setupPlayer} from './player.js'
 import {route,routeLength,volumes,pickRay,wet} from './walk.js'
 import {pickPool,ripple,burst,fxPass} from './fx.js'
@@ -32,6 +33,58 @@ function preset(i,air){
  if(W/H<1.15)a.fov=min(81,a.fov+min(33,(1.15-W/H)*50))
  if(W/H>2)a.fov=max(33,a.fov-4)
  return a
+}
+// A short, skippable approach to the same starting point as a normal visit.
+// The flight clock starts after the first image is visible, even on the worker.
+// A cached pre-flight HTML page may briefly load a newer script during deploy.
+const mobileVisit=entry.touch&&!!$('arrival')
+let arriving=false,elapsed=0,tipTimer,awaitingDeck=false,showTips=true
+function updateArrival(progress){
+ cam=arrivalCamera(preset(0,false),W/H,progress)
+ $('arrivalProgress').style.transform='scaleX('+progress+')'
+ request()
+}
+function trackPavilion(eye){
+ const [x,y]=projector(eye,W,H)(WP[0],4,WP[1])
+ const pin=$('arrivalPin')
+ pin.style.left=x+'px';pin.style.top=y+'px'
+ pin.style.opacity=clip((eye.y-22)/50,0,1)
+}
+function dismissSteps(){
+ if(!mobileVisit)return
+ clearTimeout(tipTimer)
+ $('firstSteps').hidden=true
+}
+function showSteps(){
+ if(!mobileVisit||!showTips)return
+ dismissSteps()
+ $('firstSteps').hidden=false
+ tipTimer=setTimeout(dismissSteps,10000)
+}
+function land(){
+ if(!arriving)return
+ arriving=false;cam=preset(0,false)
+ awaitingDeck=true;request()
+}
+// Do not place the walking controls over a stale aerial frame on slow devices.
+function revealDeck(){
+ if(!awaitingDeck)return
+ awaitingDeck=false
+ $('stage').classList.remove('arriving')
+ $('arrival').hidden=true
+ showSteps()
+}
+function beginVisit(){
+ if(!mobileVisit)return
+ $('stage').addEventListener('pointerdown',e=>{
+  if(!$('language').contains(e.target))dismissSteps()
+ },true)
+ if(motion.matches)return
+ arriving=true
+ $('stage').classList.add('arriving')
+ $('arrival').hidden=false
+ $('skipArrival').onclick=land
+ updateArrival(0)
 }
 // A wide view opened from the atlas. Lens adjustment preserves north at the top.
 function showCampus(){
@@ -209,7 +262,14 @@ function pan(dx,dz){
  if(hypot(dx,dz)>.01&&!inspect)markFocus(true)
  target.x=clip(target.x+dx,district[0],district[2]);target.z=clip(target.z+dz,district[1],district[3]);nearest(target.x,target.z,true);placeOver();request()
 }
-function movement(dt){
+function movement(dt,wallDt){
+ if(arriving){
+  if(first)return
+  elapsed+=wallDt
+  if(motion.matches||elapsed>=3.5)land()
+  else updateArrival(elapsed/3.5)
+  return
+ }
  if(fly){tickFlight(dt);return}
  if(coast)kinetic(dt)
  if(tour){
@@ -447,11 +507,13 @@ function applyPinch(moment){
 function controls(){
  scene.onpointerdown=e=>{
   if(e.button>2||contacts.size>=2)return
+  const skipped=arriving||awaitingDeck
+  if(skipped)land()
   e.preventDefault();wheelInput.reset();scrollAmount=0;halt()
   scene.setPointerCapture(e.pointerId)
   let moment=current()
   const other=e.button!==0||e.shiftKey||e.ctrlKey
-  contacts.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,start:moment,last:moment,dragging:false,pinched:false,other,look:dragTurns(lookMode,e.button,e.shiftKey,e.ctrlKey),vx:0,vy:0})
+  contacts.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,start:moment,last:moment,dragging:false,pinched:skipped,other,look:dragTurns(lookMode,e.button,e.shiftKey,e.ctrlKey),vx:0,vy:0})
   if(contacts.size===2){
    for(let a of contacts.values()){a.pinched=true;a.vx=a.vy=0}
    pinch={...pair(contacts),camera:{...cam},focus:orbit?{...target}:null}
@@ -471,7 +533,8 @@ function controls(){
   }
   if(!p.dragging){
    if(hypot(p.x-p.ox,p.y-p.oy)<(e.pointerType==='touch'?5:3))return
-   lastFloorTap=null;dx=p.x-p.ox;dy=p.y-p.oy;p.dragging=true
+   if(awaitingDeck)showTips=false
+   dismissSteps();lastFloorTap=null;dx=p.x-p.ox;dy=p.y-p.oy;p.dragging=true
    scene.style.cursor=p.look?'crosshair':'grabbing'
   }
   p.vx=lerp(p.vx,clip(dx/dt,-1430,1430),.42)
@@ -504,7 +567,7 @@ function controls(){
   if(contacts.size||joystick!==null||safariScale||now-lastPinch<75)return
   const action=wheelInput.read(e,now)
   if(!action)return
-  halt();lastFloorTap=null
+  land();dismissSteps();halt();lastFloorTap=null
   if(action.kind==='turn'){
    // Ground-level look changes only yaw. Never send a wheel event to grab().
    scrollAmount=0
@@ -522,7 +585,7 @@ function controls(){
  },{passive:false})
  // Safari has separate, non-standard trackpad events. Safari touch devices
  // already using two Pointer Events must not apply the scale a second time.
- scene.addEventListener('gesturestart',e=>{e.preventDefault();if(!contacts.size){wheelInput.reset();scrollAmount=0;halt();safariScale=e.scale||1}},{passive:false})
+ scene.addEventListener('gesturestart',e=>{e.preventDefault();if(!contacts.size){land();dismissSteps();wheelInput.reset();scrollAmount=0;halt();safariScale=e.scale||1}},{passive:false})
  scene.addEventListener('gesturechange',e=>{e.preventDefault();if(contacts.size<2&&safariScale&&e.scale){
   zoomAt(Math.log(safariScale/e.scale),e.clientX||W/2,e.clientY||H/2);safariScale=e.scale
  }},{passive:false})
@@ -565,6 +628,12 @@ function controls(){
  window.onkeydown=e=>{
   if(dialog.open||$('dkuAlbum')||e.ctrlKey||e.metaKey||e.altKey)return
   const k=e.code
+  if(arriving){
+   if(k==='Tab')return
+   land()
+   if(k==='Escape'||k==='Enter'||k==='Space'){e.preventDefault();return}
+  }
+  dismissSteps()
   if(['ShiftLeft','ShiftRight','KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(k)){
    e.preventDefault();if(!e.repeat){stopRoute();if(tour)toggleTour(false);if(fly)halt()}keys.add(k);return
   }
@@ -585,7 +654,7 @@ function controls(){
  window.onblur=cleanInput
  document.onvisibilitychange=()=>{cleanInput();last=0}
  window.onresize=()=>{let old=preset(cur,orbit),fresh=(!fly&&hypot(cam.x-old.x,cam.z-old.z)<.05&&Math.abs(cam.pitch-old.pitch)<.001&&Math.abs(cam.yaw-old.yaw)<.001)
- W=max(1,innerWidth);H=max(1,innerHeight);if(fresh){cam=preset(cur,orbit);if(orbit)pickFocus()}if(panorama)showCampus();quick=false;request()}
+ W=max(1,innerWidth);H=max(1,innerHeight);if(arriving)updateArrival(elapsed/3.5);else if(fresh){cam=preset(cur,orbit);if(orbit)pickFocus()}if(panorama)showCampus();quick=false;request()}
  document.querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{
   sky=+b.dataset.sky;document.querySelectorAll('[data-sky]').forEach(x=>press(x,b===x));request()
  })
@@ -632,6 +701,7 @@ function refreshLanguage(){
 }
 
 function overlayPass(w,h,camView=cam,skyView=sky,occlusion){
+ if(arriving){trackPavilion(camView);return}
  pins(camView)
  let P=projector(camView,w,h),c=paint
  if(gpu){
@@ -673,7 +743,7 @@ function overlayPass(w,h,camView=cam,skyView=sky,occlusion){
 }
 let oldSky=-1,first=true,lastCost=10,worker=null,cameraShown=null
 function softwareFrame(now,w,h,low,light){
- const eye={...cam},mode=sky,stamp=season,probes=[]
+ const eye={...cam},mode=sky,stamp=season,probes=[],inFlight=arriving
  if(!light){
   const P=projector(eye,w,h)
   function sample(a){
@@ -685,6 +755,7 @@ function softwareFrame(now,w,h,low,light){
  }
  const params=[eye.x,eye.y,eye.z,eye.yaw,eye.pitch,focal(eye,w,h),+(mode===1),+(mode===2),now*.001,+low]
  worker.send({w,h,probes,params,shimmer:light},stamp,({pixels,visible})=>{
+   if(inFlight&&!arriving)return
    if(scene.width!==w||scene.height!==h){scene.width=w;scene.height=h}
    ctx.putImageData(new ImageData(pixels,w,h),0,0)
    if(!light){
@@ -693,13 +764,20 @@ function softwareFrame(now,w,h,low,light){
    }
    cameraShown=eye
    fxPass($('fx'),world,eye,W,H,current(),stamp,mode,motion.matches,true)
+   revealDeck()
    if(first){first=false;ready()}
    oldSky=mode;lastWater=current();lastCost=lastWater-now
  })
 }
 function renderFrame(now,light=false,photo=false){
- const low=false
+ // Only the automated flight uses the software renderer's preview pass.
+ // Restore the chosen HD/Ultra grid before showing any walking controls.
+ const low=arriving&&!gpu&&!photo
  let [w,h]=viewportSize(W,H,devicePixelRatio||1,!!gpu,quality,low,photo)
+ if(low){
+  const scale=min(1,Math.sqrt(430000/(W*H)))
+  w=max(1,Math.round(W*scale));h=max(1,Math.round(H*scale))
+ }
  if(worker&&!photo){
   softwareFrame(now,w,h,low,light&&w===scene.width&&h===scene.height&&!first)
   return
@@ -715,18 +793,21 @@ function renderFrame(now,light=false,photo=false){
  }
  if(!light)overlayPass(w,h)
  fxPass($('fx'),world,cam,W,H,now,season,sky,motion.matches,true)
+ revealDeck()
  first=false;oldSky=sky;lastWater=current();lastCost=lastWater-now
 }
 function frame(){
- let now=current(),dt=last?clip((now-last)/1000,.001,.18):.016;last=now
+ // A long GPU frame must not turn a short intro into a prolonged wait.
+ const now=current(),wallDt=last?max(0,(now-last)/1000):.016,dt=clip(wallDt,.001,.18)
+ last=now
  if(!dialog.open&&!document.hidden&&!$('dkuAlbum')){
   applyPinch(now)
   if(scrollAmount){
    const part=Math.abs(scrollAmount)<.001?scrollAmount:scrollAmount*(1-exp(-dt*25))
    scrollAmount-=part;zoomAt(part,scrollX,scrollY)
   }
-  let past=dirty;movement(dt)
-  let moving=!!(fly||tour&&gpu&&!motion.matches||auto.length||coast||now<nextIdle||contacts.size||joystick!==null||keys.size)
+  let past=dirty;movement(dt,wallDt)
+  let moving=!!(arriving||fly||tour&&gpu&&!motion.matches||auto.length||coast||now<nextIdle||contacts.size||joystick!==null||keys.size)
   if(moving||dirty&&!past){lastMotion=now;quick=true}
   if(quick&&now-lastMotion>130&&!moving)quick=false
   if(worker?.busy){
@@ -746,6 +827,8 @@ function fallback(){
 }
 function ready(){
  if(!document.body.classList.contains('boot'))return
+ if(mobileVisit&&!arriving)showSteps()
+ last=0
  document.body.classList.remove('boot')
  window.dispatchEvent(new Event('dku-ready'))
  // Only the glass reflections use this optional detail layer. Never gate input on it.
@@ -791,7 +874,7 @@ async function start(){
     worker=null;quick=false;renderFrame(current());dirty=false;ready()
    })
  }
- areas=volumes(world);controls();renderFrame(current());dirty=false;if(!worker)ready()
+ areas=volumes(world);controls();beginVisit();renderFrame(current());dirty=false;if(!worker)ready()
  requestAnimationFrame(frame)
 }
 start().catch(err=>{
