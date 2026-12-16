@@ -23,11 +23,13 @@ Select **中 / EN** in the top right to change languages without leaving your cu
 
 ## 第一次打开
 
-手机打开时，镜头会从校园上空飞到湖心亭。轻点「跳过」可以直接到湖边，开启「减少动态效果」后也会直接到达。落地后，单指滑动环顾、双指捏合缩放、轻点步道行走。点一下湖心亭，可以沿栈道走进亭子。
+电脑和手机打开漫游时，镜头会从校园上空飞到湖心亭。点右上角「跳过」或按 Esc 可直接到湖边。开启「减少动态效果」时会跳过开场。
+
+电脑上用鼠标左键拖动平移，右键拖动转向，滚轮缩放。触控板双指横滑可以原地转头。
 
 手机默认开启「高清」和「转向」。单指滑动可以环顾四周，双指平移或捏合缩放。选择「拖动」可改为单指平移。重新打开时默认回到「转向」，手动选择的画质会在当前浏览器中保留。
 
-New visitors start in Chinese. Use **中 / EN** or open the [English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en). Tap **Skip** during the aerial approach to go straight to the lake, then tap the pavilion to walk inside.
+New visitors start in Chinese. Use **中 / EN** or open the [English tour](https://zhinxinliu666-cmd.github.io/dku-waterwalk/?lang=en). The tour opens with a flight to the Water Pavilion on desktop and mobile. Select **Skip** or press **Esc** to go straight to the lake. The flight is skipped when reduced motion is enabled.
 
 On touchscreens, the tour starts in **Turn** mode with **HD** as the default quality. Drag with one finger to look around, drag with two to pan, or pinch to zoom. Choose **Pan** for one-finger panning. Your browser remembers your quality setting.
 

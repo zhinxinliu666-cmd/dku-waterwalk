@@ -37,7 +37,7 @@ function preset(i,air){
 // A short, skippable approach to the same starting point as a normal visit.
 // The flight clock starts after the first image is visible, even on the worker.
 // A cached pre-flight HTML page may briefly load a newer script during deploy.
-const mobileVisit=entry.touch&&!!$('arrival')
+const hasArrival=!!$('arrival')
 let arriving=false,elapsed=0,tipTimer,awaitingDeck=false,showTips=true
 function updateArrival(progress){
  cam=arrivalCamera(preset(0,false),W/H,progress)
@@ -51,14 +51,16 @@ function trackPavilion(eye){
  pin.style.opacity=clip((eye.y-22)/50,0,1)
 }
 function dismissSteps(){
- if(!mobileVisit)return
+ if(!hasArrival)return
  clearTimeout(tipTimer)
- $('firstSteps').hidden=true
+ if(entry.touch)$('firstSteps').hidden=true
+ else $('stage').classList.remove('desktopGuide')
 }
 function showSteps(){
- if(!mobileVisit||!showTips)return
+ if(!hasArrival||!showTips)return
  dismissSteps()
- $('firstSteps').hidden=false
+ if(entry.touch)$('firstSteps').hidden=false
+ else $('stage').classList.add('desktopGuide')
  tipTimer=setTimeout(dismissSteps,10000)
 }
 function land(){
@@ -75,7 +77,7 @@ function revealDeck(){
  showSteps()
 }
 function beginVisit(){
- if(!mobileVisit)return
+ if(!hasArrival)return
  $('stage').addEventListener('pointerdown',e=>{
   if(!$('language').contains(e.target))dismissSteps()
  },true)
@@ -386,7 +388,7 @@ function cast(x,y){
  return {hit,pool,aim,dx,dy,dz,xw,zw,wetHit}
 }
 function hover(x,y){
- if(fly||tour||auto.length||dialog.open||keys.size)return clearTip()
+ if(arriving||awaitingDeck||fly||tour||auto.length||dialog.open||keys.size)return clearTip()
  let {hit,pool,aim,wetHit}=cast(x,y)
  let s=pool>=0?tr('轻触喷泉','Tap the fountain'):aim?stopName(stops[0]):hit>=0?stopName(stops[hit]):''
  if(!s){clearTip();if(wetHit)scene.style.cursor='pointer';return}
@@ -443,9 +445,9 @@ function setLook(on){
   return
  }
  const rot=orbit?tr('环绕','orbit'):tr('转向','turn')
- $('dragHint').textContent=on?tr('左键','Left drag to ')+rot:tr('按住拖动平移','Drag to pan')
- $('swipeHint').textContent=orbit?tr('双指横滑旋转','Swipe to orbit'):tr('双指横滑转头','Swipe to turn')
- $('otherHint').textContent=on?tr('右键平移','Right drag to pan'):tr('右键','Right drag to ')+rot
+ $('dragHint').textContent=on?tr('左键','Left drag to ')+rot:tr('左键拖动平移','Left drag to pan')
+ $('swipeHint').textContent=orbit?tr('双指横滑旋转','Swipe to orbit'):tr('双指横滑转头','Two-finger swipe to turn')
+ $('otherHint').textContent=on?tr('右键拖动平移','Right drag to pan'):tr('右键拖动','Right drag to ')+rot
  $('turnMode').title=orbit?tr('左键绕中心旋转 (Q)','Left drag to orbit (Q)'):tr('左键转向 (Q)','Left drag to turn (Q)')
  const hints=['swipeHint','dragHint','otherHint'].map(id=>$(id).textContent)
  hints.push(tr('双指捏合或滚轮缩放','Pinch or scroll to zoom'))
@@ -567,7 +569,8 @@ function controls(){
   if(contacts.size||joystick!==null||safariScale||now-lastPinch<75)return
   const action=wheelInput.read(e,now)
   if(!action)return
-  land();dismissSteps();halt();lastFloorTap=null
+  land();if(awaitingDeck)showTips=false
+  dismissSteps();halt();lastFloorTap=null
   if(action.kind==='turn'){
    // Ground-level look changes only yaw. Never send a wheel event to grab().
    scrollAmount=0
@@ -629,7 +632,7 @@ function controls(){
   if(dialog.open||$('dkuAlbum')||e.ctrlKey||e.metaKey||e.altKey)return
   const k=e.code
   if(arriving){
-   if(k==='Tab')return
+   if(k==='Tab'||k==='ShiftLeft'||k==='ShiftRight')return
    land()
    if(k==='Escape'||k==='Enter'||k==='Space'){e.preventDefault();return}
   }
@@ -827,7 +830,7 @@ function fallback(){
 }
 function ready(){
  if(!document.body.classList.contains('boot'))return
- if(mobileVisit&&!arriving)showSteps()
+ if(hasArrival&&!arriving)showSteps()
  last=0
  document.body.classList.remove('boot')
  window.dispatchEvent(new Event('dku-ready'))
