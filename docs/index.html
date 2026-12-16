@@ -465,7 +465,7 @@ html:lang(en) .row kbd{white-space:nowrap}
 .boot #stage>:not(#boot){visibility:hidden}
 @media(prefers-reduced-motion:reduce){#boot div{animation:none;background-position:50% 0}}
 
-/* Phone arrival. Keep the camera surface available to the first gesture. */
+/* Keep the camera surface available to the first gesture on every screen. */
 #arrival[hidden],#firstSteps[hidden],.clean #firstSteps{display:none}
 .arriving :is(header,#loc,.center,#look,#stick,#mapBtn,#resetCam,#show){display:none!important}
 #arrival{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 65%,#001f4099 100%)}
@@ -507,6 +507,41 @@ html:lang(en) .row kbd{white-space:nowrap}
 }
 @media(max-height:530px) and (max-width:810px) and (orientation:landscape){
  #firstSteps{top:103px;left:50%;width:min(72vw,332px);padding:6px 0}
+}
+
+/* The desktop tour briefly highlights its existing shortcuts above the dock.
+   Show mouse and trackpad actions together without moving the dock. */
+@media (pointer:fine) and (min-width:900px){
+ #skipArrival{top:max(4vh,24px);padding:0 18px 0 20px;gap:10px}
+ #skipArrival:hover{background:#092e49ed}
+ .arrivalTitle{left:5vw;bottom:9vh}
+ .arrivalTitle strong{font-size:clamp(36px,3.45vw,60px)}
+ .arrivalTitle .eyebrow{font-size:clamp(14px,1.07vw,18px)}
+}
+#stage.desktopGuide #hint{
+ display:flex;position:absolute;left:50%;bottom:100%;width:max-content;transform:translateX(-50%);
+ background:#092b46d9;border:1px solid #ffffff40;border-radius:24px;padding:11px 17px;gap:12px;
+ font-size:13px;letter-spacing:0;text-shadow:none;animation:stepsIn .36s ease-out
+}
+#stage.desktopGuide #hint .ico{display:block;color:var(--aqua);filter:none}
+#stage.desktopGuide #hint>span[data-icon=mouse]{display:flex}
+#stage.desktopGuide #hint>span[data-icon=mouse]+i{display:block}
+@media(max-width:1199px){
+ #stage.desktopGuide #hint{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 18px;border-radius:16px;padding:10px 14px}
+ #stage.desktopGuide #hint i,#stage.desktopGuide #hint>span[data-icon=mouse]+i{display:none}
+}
+@media(max-width:850px){
+ #stage.desktopGuide #hint{font-size:12px;gap:5px 12px}
+ #stage.desktopGuide #hint .ico{display:none}
+}
+@media(max-width:810px),(max-height:440px){
+ #stage.desktopGuide #hint{bottom:calc(100vh - var(--bottom) - max(24vh,180px));font-size:11px;margin:0;gap:4px 10px}
+}
+@media(min-width:811px) and (max-height:440px){
+ #stage.desktopGuide #hint{bottom:calc(100vh - var(--bottom) - 135px)}
+}
+@media(max-height:355px) and (max-width:690px){
+ #stage.desktopGuide #hint{bottom:calc(100vh - 149px);padding:4px 10px}
 }
 </style>
 </head>
@@ -910,7 +945,7 @@ html:lang(en) .row kbd{white-space:nowrap}
   clearTimeout(galleryTimer)
  })
  script.type = 'module'
- script.src = './app.js?v=866ed918fa51'
+ script.src = './app.js?v=b6b89ecaf8cf'
  script.onerror = failed
  document.head.appendChild(script)
 }())

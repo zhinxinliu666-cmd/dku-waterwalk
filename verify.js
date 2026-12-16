@@ -32,8 +32,9 @@ assert.deepEqual(input.read({deltaX:30,deltaY:-6,ctrlKey:true},410),{kind:'pinch
 assert.deepEqual(input.read({deltaX:45,deltaY:0},490),{kind:'turn',amount:45})
 // The camera must descend continuously with the landmark in frame, finishing
 // at exactly the existing viewpoint. Check portrait and landscape projections.
-for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024]]){
+for(const [width,height] of [[390,844],[320,568],[844,390],[768,1024],[1366,768],[1440,900],[1920,1080],[2560,1080],[3440,1440]]){
  const end=width<height?{...view(0),x:11.9,y:1.88,z:1.24,fov:77}:view(0)
+ if(width/height>2)end.fov=Math.max(33,end.fov-4)
  let lastHeight=Infinity
  for(let step=0;step<=100;step++){
   const cam=arrivalCamera(end,width/height,step/100)
