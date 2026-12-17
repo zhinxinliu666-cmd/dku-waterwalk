@@ -67,3 +67,31 @@ GitHub Pages 选择从分支发布，使用 `main` 下的 `/docs`。将源码和
 这是学生制作的非官方校园漫游。模型参考[校方地图](https://www.dukekunshan.edu.cn/about/maps-directions/)与[校园照片](https://www.dukekunshan.edu.cn/zh-hans/photo-gallery/)重建，建筑细节、植被与光照经过艺术化处理。实地通行请以校园标识与校方指引为准。
 
 项目配乐为《水岸晨光》和《银杏慢舞》。程序使用 Three.js、fflate 和 AssemblyScript。[第三方许可说明](docs/THIRD-PARTY-NOTICES.txt)
+
+## Copyright & Attribution · 版权与署名
+
+《水岸昆杜》是由刘芷欣独立创作的非官方三维校园漫游项目。
+
+我相信知识与技术的分享能够激发更多创造力。欢迎大家学习、交流，并在此基础上探索新的可能。
+
+使用本项目的代码或原创资源进行二次开发时，请保留原作者署名及项目来源，并明确说明自己的修改与贡献。
+
+未经许可，请勿将本项目完整复制或仅作表面修改后重新发布，亦不得将其作为个人原创成果用于竞赛、学术提交、作品集或商业展示。
+
+**将本项目的代码或原创资源用于商业用途，须事先获得作者的书面同意。注明来源或保留署名不能替代授权。**
+
+欢迎从这里获得灵感，也期待看到属于你自己的创造。
+
+### English Version
+
+DKU Waterwalk is an independent, student-created 3D campus experience by Zhixin (Jasmine) Liu.
+
+I believe that sharing knowledge and technology inspires creativity. You are welcome to learn from this project, explore its implementation, and build upon its ideas.
+
+When developing derivative works, please retain the original attribution, credit this repository, and clearly distinguish your own contributions.
+
+Reproducing or republishing this project in its entirety or with merely superficial changes requires prior permission. Presenting it as your own original work in competitions, academic submissions, portfolios, or commercial showcases is prohibited.
+
+**Any commercial use of this project’s code or original assets requires the author’s prior written permission. Crediting the source or retaining the author’s name does not replace that permission.**
+
+Take inspiration from this work, and make something uniquely yours.
